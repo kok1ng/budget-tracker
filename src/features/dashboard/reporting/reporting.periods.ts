@@ -39,6 +39,45 @@ export function isWholeCalendarMonth(period: ReportingPeriod): boolean {
   return endDay === daysInMonth
 }
 
+export function getCalendarMonthPeriod(year: number, month: number): ReportingPeriod {
+  if (!Number.isInteger(year) || year < 1 || year > 9999) {
+    throw new RangeError('Year must be an integer between 1 and 9999')
+  }
+
+  if (!Number.isInteger(month) || month < 1 || month > 12) {
+    throw new RangeError('Month must be an integer between 1 and 12')
+  }
+
+  const isLeapYear = year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0)
+
+  const daysInMonth = [31, isLeapYear ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][month - 1]
+
+  const formattedYear = String(year).padStart(4, '0')
+  const formattedMonth = String(month).padStart(2, '0')
+
+  return {
+    startDate: `${formattedYear}-${formattedMonth}-01`,
+    endDate: `${formattedYear}-${formattedMonth}-${String(daysInMonth).padStart(2, '0')}`,
+  }
+}
+
+export function getNextCalendarMonthPeriod(period: ReportingPeriod): ReportingPeriod | null {
+  if (!isWholeCalendarMonth(period)) {
+    return null
+  }
+
+  const [year, month] = period.startDate.split('-').map(Number)
+
+  if (year === 9999 && month === 12) {
+    return null
+  }
+
+  const nextYear = month === 12 ? year + 1 : year
+  const nextMonth = month === 12 ? 1 : month + 1
+
+  return getCalendarMonthPeriod(nextYear, nextMonth)
+}
+
 export function getPreviousCalendarMonthPeriod(period: ReportingPeriod): ReportingPeriod | null {
   if (!isWholeCalendarMonth(period)) {
     return null
@@ -46,34 +85,12 @@ export function getPreviousCalendarMonthPeriod(period: ReportingPeriod): Reporti
 
   const [year, month] = period.startDate.split('-').map(Number)
 
+  if (year === 1 && month === 1) {
+    return null
+  }
+
   const previousYear = month === 1 ? year - 1 : year
   const previousMonth = month === 1 ? 12 : month - 1
 
-  const formattedYear = String(previousYear).padStart(4, '0')
-  const formattedMonth = String(previousMonth).padStart(2, '0')
-
-  const previousStartDate = `${formattedYear}-${formattedMonth}-01`
-
-  const previousIsLeapYear =
-    previousYear % 4 === 0 && (previousYear % 100 !== 0 || previousYear % 400 === 0)
-
-  const previousDaysInMonth = [
-    31,
-    previousIsLeapYear ? 29 : 28,
-    31,
-    30,
-    31,
-    30,
-    31,
-    31,
-    30,
-    31,
-    30,
-    31,
-  ][previousMonth - 1]
-
-  return {
-    startDate: previousStartDate,
-    endDate: `${formattedYear}-${formattedMonth}-${String(previousDaysInMonth).padStart(2, '0')}`,
-  }
+  return getCalendarMonthPeriod(previousYear, previousMonth)
 }

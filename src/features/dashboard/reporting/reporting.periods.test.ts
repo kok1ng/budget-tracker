@@ -4,6 +4,8 @@ import {
   getPreviousCalendarMonthPeriod,
   isValidReportingPeriod,
   isWholeCalendarMonth,
+  getCalendarMonthPeriod,
+  getNextCalendarMonthPeriod,
 } from './reporting.periods'
 
 describe('isValidReportingPeriod', () => {
@@ -115,6 +117,94 @@ describe('getPreviousCalendarMonthPeriod', () => {
       getPreviousCalendarMonthPeriod({
         startDate: '2026-11-10',
         endDate: '2026-11-20',
+      }),
+    ).toBeNull()
+  })
+
+  it('returns null for January 0001', () => {
+    expect(
+      getPreviousCalendarMonthPeriod({
+        startDate: '0001-01-01',
+        endDate: '0001-01-31',
+      }),
+    ).toBeNull()
+  })
+})
+
+describe('getCalendarMonthPeriod', () => {
+  it('returns the complete calendar month', () => {
+    expect(getCalendarMonthPeriod(2026, 11)).toEqual({
+      startDate: '2026-11-01',
+      endDate: '2026-11-30',
+    })
+  })
+
+  it('handles February in a leap year', () => {
+    expect(getCalendarMonthPeriod(2024, 2)).toEqual({
+      startDate: '2024-02-01',
+      endDate: '2024-02-29',
+    })
+  })
+
+  it('handles February in a non-leap year', () => {
+    expect(getCalendarMonthPeriod(2026, 2)).toEqual({
+      startDate: '2026-02-01',
+      endDate: '2026-02-28',
+    })
+  })
+
+  it('rejects invalid years', () => {
+    expect(() => getCalendarMonthPeriod(0, 1)).toThrow(RangeError)
+    expect(() => getCalendarMonthPeriod(10000, 1)).toThrow(RangeError)
+    expect(() => getCalendarMonthPeriod(2026.5, 1)).toThrow(RangeError)
+  })
+
+  it('rejects invalid months', () => {
+    expect(() => getCalendarMonthPeriod(2026, 0)).toThrow(RangeError)
+    expect(() => getCalendarMonthPeriod(2026, 13)).toThrow(RangeError)
+    expect(() => getCalendarMonthPeriod(2026, 1.5)).toThrow(RangeError)
+  })
+})
+
+describe('getNextCalendarMonthPeriod', () => {
+  it('returns the next month', () => {
+    expect(
+      getNextCalendarMonthPeriod({
+        startDate: '2026-11-01',
+        endDate: '2026-11-30',
+      }),
+    ).toEqual({
+      startDate: '2026-12-01',
+      endDate: '2026-12-31',
+    })
+  })
+
+  it('handles the December-to-January year transition', () => {
+    expect(
+      getNextCalendarMonthPeriod({
+        startDate: '2026-12-01',
+        endDate: '2026-12-31',
+      }),
+    ).toEqual({
+      startDate: '2027-01-01',
+      endDate: '2027-01-31',
+    })
+  })
+
+  it('returns null for a partial-month range', () => {
+    expect(
+      getNextCalendarMonthPeriod({
+        startDate: '2026-11-10',
+        endDate: '2026-11-20',
+      }),
+    ).toBeNull()
+  })
+
+  it('returns null for December 9999', () => {
+    expect(
+      getNextCalendarMonthPeriod({
+        startDate: '9999-12-01',
+        endDate: '9999-12-31',
       }),
     ).toBeNull()
   })
