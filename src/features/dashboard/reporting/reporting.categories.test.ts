@@ -200,6 +200,83 @@ describe('calculateCategoryBreakdown', () => {
     expect(result[0].amountMinor).toBe(10000)
   })
 
+  it('includes transactions on both reporting-period boundaries', () => {
+    const transactions = [
+      createTransaction({
+        id: 'start',
+        date: '2026-11-01',
+        categoryId: 'groceries',
+        amountMinor: 10000,
+      }),
+      createTransaction({
+        id: 'end',
+        date: '2026-11-30',
+        categoryId: 'transport',
+        amountMinor: 20000,
+      }),
+    ]
+
+    const result = calculateCategoryBreakdown(transactions, categories, november, 'expense')
+
+    expect(result).toHaveLength(2)
+    expect(result.reduce((total, item) => total + item.amountMinor, 0)).toBe(30000)
+  })
+
+  it('rounds fractional percentages to two decimal places', () => {
+    const transactions = [
+      createTransaction({
+        id: 'expense-1',
+        date: '2026-11-05',
+        categoryId: 'groceries',
+        amountMinor: 1,
+      }),
+      createTransaction({
+        id: 'expense-2',
+        date: '2026-11-10',
+        categoryId: 'transport',
+        amountMinor: 2,
+      }),
+    ]
+
+    const result = calculateCategoryBreakdown(transactions, categories, november, 'expense')
+
+    expect(result).toEqual([
+      {
+        categoryId: 'transport',
+        categoryName: 'Transport',
+        amountMinor: 2,
+        percentage: 66.67,
+      },
+      {
+        categoryId: 'groceries',
+        categoryName: 'Groceries',
+        amountMinor: 1,
+        percentage: 33.33,
+      },
+    ])
+  })
+
+  it('preserves insertion order when category amounts are equal', () => {
+    const transactions = [
+      createTransaction({
+        id: 'expense-1',
+        date: '2026-11-05',
+        categoryId: 'transport',
+        amountMinor: 10000,
+      }),
+      createTransaction({
+        id: 'expense-2',
+        date: '2026-11-10',
+        categoryId: 'groceries',
+        amountMinor: 10000,
+      }),
+    ]
+
+    const result = calculateCategoryBreakdown(transactions, categories, november, 'expense')
+
+    expect(result.map((item) => item.categoryName)).toEqual(['Transport', 'Groceries'])
+  })
+
   it('returns an empty array when there are no matching transactions', () => {
     const result = calculateCategoryBreakdown([], categories, november, 'expense')
 
@@ -232,6 +309,27 @@ describe('calculateCategoryBreakdown', () => {
         id: 'expense-2',
         date: '2026-11-10',
         categoryId: 'groceries',
+        amountMinor: Number.MAX_SAFE_INTEGER,
+      }),
+    ]
+
+    expect(() => calculateCategoryBreakdown(transactions, categories, november, 'expense')).toThrow(
+      RangeError,
+    )
+  })
+
+  it('rejects an unsafe reporting total across different categories', () => {
+    const transactions = [
+      createTransaction({
+        id: 'expense-1',
+        date: '2026-11-05',
+        categoryId: 'groceries',
+        amountMinor: Number.MAX_SAFE_INTEGER,
+      }),
+      createTransaction({
+        id: 'expense-2',
+        date: '2026-11-10',
+        categoryId: 'transport',
         amountMinor: Number.MAX_SAFE_INTEGER,
       }),
     ]
