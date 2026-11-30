@@ -1,13 +1,26 @@
+import { useState } from 'react'
+
 import type { Account } from '../../domain/accounts/account.types'
 import type { Transaction } from '../../domain/transactions/transaction.types'
 import type { Category } from '../../domain/categories/category.types'
 import type { Page } from '../../app/types'
+
 import { calculateDashboardData } from './dashboard.calculations'
+import { calculateReportingReport } from './reporting/reporting.report'
+import { ReportingSummary } from './reporting/ReportingSummary'
+import { calculateCategoryBreakdown } from './reporting/reporting.categories'
+import { CategoryBreakdown } from './reporting/CategoryBreakdown'
+
 import { getLocalDateString } from '../shared/date.utils'
 import { formatMoney } from '../../domain/money/money.utils'
+
+import { ReportingPeriodControls } from './reporting/ReportingPeriodControls'
+
 import Card from '../../components/ui/Card'
 import PageHeader from '../../components/ui/PageHeader'
 import StatCard from '../../components/ui/StatCard'
+
+import type { ReportingSelection } from './reporting/reporting.selection'
 
 interface DashboardPageProps {
   accounts: Account[]
@@ -26,18 +39,36 @@ function formatTransactionDate(date: string): string {
   })
 }
 
-function formatDashboardPeriod(today: string): string {
-  const [year, month, day] = today.split('-').map(Number)
+function getInitialReportingSelection(today: string): ReportingSelection {
+  const [year, month] = today.split('-')
+  const startDate = `${year}-${month}-01`
 
-  const monthName = new Date(year, month - 1, day).toLocaleDateString('en-US', {
-    month: 'long',
-  })
-
-  return `${monthName} 1–${day}, ${year}`
+  return {
+    type: 'custom',
+    startDate,
+    endDate: today,
+  }
 }
 
 function DashboardPage({ accounts, transactions, categories, onPageChange }: DashboardPageProps) {
   const today = getLocalDateString()
+  const [reportingSelection, setReportingSelection] = useState(() =>
+    getInitialReportingSelection(today),
+  )
+  const reportingReport = calculateReportingReport(transactions, reportingSelection)
+  const incomeBreakdown = calculateCategoryBreakdown(
+    transactions,
+    categories,
+    reportingReport.period,
+    'income',
+  )
+
+  const expenseBreakdown = calculateCategoryBreakdown(
+    transactions,
+    categories,
+    reportingReport.period,
+    'expense',
+  )
   const dashboardData = calculateDashboardData(accounts, transactions, today)
   const currency = dashboardData.currency
 
@@ -77,19 +108,22 @@ function DashboardPage({ accounts, transactions, categories, onPageChange }: Das
       </section>
 
       <section>
-        <p className="text-xs text-slate-500">
-          Reporting period: {formatDashboardPeriod(today)} (month to date)
-        </p>
-      </section>
-      <section className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <StatCard title="Income" amount={formatDashboardAmount(dashboardData.monthlyIncomeMinor)} />
-        <StatCard
-          title="Expenses"
-          amount={formatDashboardAmount(dashboardData.monthlyExpensesMinor)}
+        <ReportingPeriodControls
+          selection={reportingSelection}
+          today={today}
+          onSelectionChange={setReportingSelection}
         />
-        <StatCard
-          title="Net cash flow"
-          amount={formatDashboardAmount(dashboardData.netCashFlowMinor)}
+      </section>
+
+      <ReportingSummary report={reportingReport} currency={currency} />
+
+      <section aria-label="Category breakdowns" className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <CategoryBreakdown title="Income by category" items={incomeBreakdown} currency={currency} />
+
+        <CategoryBreakdown
+          title="Expenses by category"
+          items={expenseBreakdown}
+          currency={currency}
         />
       </section>
 

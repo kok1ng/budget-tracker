@@ -67,7 +67,7 @@ afterEach(() => {
 })
 
 describe('DashboardPage', () => {
-  it('displays the current balance and monthly financial metrics', () => {
+  it('displays the current balance, monthly metrics, and category breakdowns', () => {
     const transactions = [
       createTransaction({
         id: 'income-1',
@@ -96,9 +96,27 @@ describe('DashboardPage', () => {
 
     expect(screen.getByText('Total balance')).toBeInTheDocument()
     expect(screen.getAllByText('$1,150.00')).toHaveLength(2)
-    expect(screen.getByText('$200.00')).toBeInTheDocument()
-    expect(screen.getByText('$50.00')).toBeInTheDocument()
-    expect(screen.getByText('$150.00')).toBeInTheDocument()
+
+    const reportingSummary = screen.getByRole('region', {
+      name: 'Reporting summary',
+    })
+
+    expect(reportingSummary).toHaveTextContent('Income')
+    expect(reportingSummary).toHaveTextContent('$200.00')
+    expect(reportingSummary).toHaveTextContent('Expenses')
+    expect(reportingSummary).toHaveTextContent('$50.00')
+    expect(reportingSummary).toHaveTextContent('Net cash flow')
+    expect(reportingSummary).toHaveTextContent('$150.00')
+
+    const categoryBreakdowns = screen.getByRole('region', {
+      name: 'Category breakdowns',
+    })
+
+    expect(categoryBreakdowns).toHaveTextContent('Income by category')
+    expect(categoryBreakdowns).toHaveTextContent('Expenses by category')
+    expect(categoryBreakdowns).toHaveTextContent('Uncategorized')
+    expect(categoryBreakdowns).toHaveTextContent('$200.00')
+    expect(categoryBreakdowns).toHaveTextContent('$50.00')
   })
 
   it('displays zero amounts without a currency when no accounts exist', () => {
@@ -219,5 +237,76 @@ describe('DashboardPage', () => {
     const transactionRow = screen.getByText('Groceries').closest('li')
 
     expect(transactionRow).toHaveTextContent('Food & groceries')
+  })
+
+  it('updates reporting metrics and category breakdowns when the period changes', () => {
+    const incomeCategory: Category = {
+      id: 'category-income',
+      name: 'Salary',
+      type: 'income',
+      createdAt: '2026-10-01T10:00:00.000Z',
+      updatedAt: '2026-10-01T10:00:00.000Z',
+    }
+
+    const transactions = [
+      createTransaction({
+        id: 'october-income',
+        type: 'income',
+        amountMinor: 30000,
+        categoryId: incomeCategory.id,
+        date: '2026-10-10',
+      }),
+      createTransaction({
+        id: 'october-expense',
+        type: 'expense',
+        amountMinor: 10000,
+        categoryId: testCategory.id,
+        date: '2026-10-15',
+      }),
+      createTransaction({
+        id: 'november-income',
+        type: 'income',
+        amountMinor: 20000,
+        date: '2026-11-05',
+      }),
+      createTransaction({
+        id: 'november-expense',
+        type: 'expense',
+        amountMinor: 5000,
+        date: '2026-11-08',
+      }),
+    ]
+
+    render(
+      <DashboardPage
+        accounts={[mainAccount]}
+        transactions={transactions}
+        categories={[incomeCategory, testCategory]}
+        onPageChange={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Previous month' }))
+
+    const reportingSummary = screen.getByRole('region', {
+      name: 'Reporting summary',
+    })
+
+    expect(reportingSummary).toHaveTextContent('$300.00')
+    expect(reportingSummary).toHaveTextContent('$100.00')
+    expect(reportingSummary).toHaveTextContent('$200.00')
+
+    const categoryBreakdowns = screen.getByRole('region', {
+      name: 'Category breakdowns',
+    })
+
+    expect(categoryBreakdowns).toHaveTextContent('Salary')
+    expect(categoryBreakdowns).toHaveTextContent('$300.00')
+    expect(categoryBreakdowns).toHaveTextContent('Food & groceries')
+    expect(categoryBreakdowns).toHaveTextContent('$100.00')
+
+    expect(categoryBreakdowns).not.toHaveTextContent('Uncategorized')
+    expect(categoryBreakdowns).not.toHaveTextContent('$200.00')
+    expect(categoryBreakdowns).not.toHaveTextContent('$50.00')
   })
 })
