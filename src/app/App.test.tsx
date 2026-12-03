@@ -85,6 +85,17 @@ describe('App', () => {
     expect(await screen.findByRole('heading', { name: 'Transactions' })).toBeInTheDocument()
   })
 
+  it('navigates to the Settings page and displays the placeholder', async () => {
+    const user = userEvent.setup()
+
+    render(<App />)
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+
+    expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+    expect(screen.getByText('Settings are not available yet.')).toBeInTheDocument()
+  })
+
   it('navigates to the Budgets page', async () => {
     const user = userEvent.setup()
 
