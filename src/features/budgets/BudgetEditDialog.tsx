@@ -14,6 +14,7 @@ interface BudgetEditDialogProps {
   category: Category | undefined
   currency: CurrencyCode | null
   onUpdateBudget: (id: string, input: UpdateBudgetInput) => Promise<Budget>
+  returnFocusTo?: HTMLButtonElement | null
   onClose: () => void
 }
 
@@ -22,6 +23,7 @@ function BudgetEditDialog({
   category,
   currency,
   onUpdateBudget,
+  returnFocusTo,
   onClose,
 }: BudgetEditDialogProps) {
   const [amount, setAmount] = useState((budget.limitMinor / 100).toFixed(2))
@@ -63,6 +65,7 @@ function BudgetEditDialog({
       isBusy={isSaving}
       closeOnBackdropClick
       backdropClassName="backdrop:bg-black/40"
+      returnFocusTo={returnFocusTo}
       className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
     >
       <h2 id="budget-edit-title" className="text-lg font-semibold text-slate-900">

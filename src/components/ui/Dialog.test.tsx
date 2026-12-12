@@ -74,15 +74,16 @@ describe('Dialog', () => {
     expect(onClose).toHaveBeenCalledOnce()
   })
 
-  it('restores focus to the previously focused element when unmounted', () => {
+  it('restores focus to the supplied trigger when unmounted', () => {
     render(<button type="button">Edit account</button>)
 
     const trigger = screen.getByRole('button', { name: 'Edit account' })
     trigger.focus()
 
     const { unmount } = render(
-      <Dialog titleId="dialog-title" onClose={vi.fn()}>
+      <Dialog titleId="dialog-title" onClose={vi.fn()} returnFocusTo={trigger}>
         <h2 id="dialog-title">Edit account</h2>
+        <input aria-label="Account name" autoFocus />
       </Dialog>,
     )
 

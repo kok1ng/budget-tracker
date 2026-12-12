@@ -5,6 +5,7 @@ interface DialogProps {
   onClose: () => void
   isBusy?: boolean
   closeOnBackdropClick?: boolean
+  returnFocusTo?: HTMLElement | null
   className?: string
   backdropClassName?: string
   children: ReactNode
@@ -15,6 +16,7 @@ function Dialog({
   onClose,
   isBusy = false,
   closeOnBackdropClick = false,
+  returnFocusTo,
   className = '',
   backdropClassName = 'backdrop:bg-slate-900/50',
   children,
@@ -28,9 +30,6 @@ function Dialog({
       return
     }
 
-    const previouslyFocusedElement =
-      document.activeElement instanceof HTMLElement ? document.activeElement : null
-
     if (!dialog.open) {
       dialog.showModal()
     }
@@ -40,11 +39,11 @@ function Dialog({
         dialog.close()
       }
 
-      if (previouslyFocusedElement?.isConnected) {
-        previouslyFocusedElement.focus()
+      if (returnFocusTo?.isConnected) {
+        returnFocusTo.focus()
       }
     }
-  }, [])
+  }, [returnFocusTo])
 
   function handleCancel(event: React.SyntheticEvent<HTMLDialogElement>) {
     event.preventDefault()

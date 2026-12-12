@@ -7,10 +7,16 @@ import type { UpdateCategoryInput } from '../../services/categories/category.ser
 interface CategoryEditDialogProps {
   category: Category
   onUpdateCategory: (id: string, input: UpdateCategoryInput) => Promise<Category>
+  returnFocusTo?: HTMLButtonElement | null
   onClose: () => void
 }
 
-function CategoryEditDialog({ category, onUpdateCategory, onClose }: CategoryEditDialogProps) {
+function CategoryEditDialog({
+  category,
+  onUpdateCategory,
+  returnFocusTo,
+  onClose,
+}: CategoryEditDialogProps) {
   const [name, setName] = useState(category.name)
   const [type, setType] = useState<CategoryType>(category.type)
 
@@ -57,6 +63,7 @@ function CategoryEditDialog({ category, onUpdateCategory, onClose }: CategoryEdi
       titleId="edit-category-title"
       onClose={onClose}
       isBusy={isSaving}
+      returnFocusTo={returnFocusTo}
       className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
     >
       <h2 id="edit-category-title" className="text-lg font-semibold text-slate-900">

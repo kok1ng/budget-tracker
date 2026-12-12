@@ -49,6 +49,7 @@ function BudgetList({
   onDeleteBudget,
 }: BudgetListProps) {
   const [editingBudget, setEditingBudget] = useState<Budget | null>(null)
+  const [editTrigger, setEditTrigger] = useState<HTMLButtonElement | null>(null)
   const [budgetToDelete, setBudgetToDelete] = useState<Budget | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteErrorMessage, setDeleteErrorMessage] = useState<string | null>(null)
@@ -125,7 +126,10 @@ function BudgetList({
 
                     <button
                       type="button"
-                      onClick={() => setEditingBudget(budget)}
+                      onClick={(event) => {
+                        setEditTrigger(event.currentTarget)
+                        setEditingBudget(budget)
+                      }}
                       className="text-sm font-medium text-blue-700 hover:text-blue-800"
                       aria-label={`Edit ${category?.name ?? 'budget'} budget`}
                     >
@@ -210,6 +214,7 @@ function BudgetList({
             category={categories.find((item) => item.id === editingBudget.categoryId)}
             currency={currency}
             onUpdateBudget={onUpdateBudget}
+            returnFocusTo={editTrigger}
             onClose={() => setEditingBudget(null)}
           />
         )}

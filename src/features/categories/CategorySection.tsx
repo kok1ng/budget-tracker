@@ -5,7 +5,7 @@ import type { Category, CategoryType } from '../../domain/categories/category.ty
 interface CategorySectionProps {
   type: CategoryType
   categories: Category[]
-  onEditCategory: (category: Category) => void
+  onEditCategory: (category: Category, trigger: HTMLButtonElement) => void
   onDeleteCategory: (id: string) => Promise<void>
 }
 
@@ -63,7 +63,7 @@ function CategorySection({
               <div className="flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => onEditCategory(category)}
+                  onClick={(event) => onEditCategory(category, event.currentTarget)}
                   disabled={isDeleting}
                   className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >

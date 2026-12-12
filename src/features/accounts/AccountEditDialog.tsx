@@ -8,6 +8,7 @@ import type { UpdateAccountInput } from '../../services/accounts/account.service
 interface AccountEditDialogProps {
   account: Account
   openingBalanceEditable: boolean
+  returnFocusTo?: HTMLButtonElement | null
   onUpdateAccount: (id: string, input: UpdateAccountInput) => Promise<Account>
   onClose: () => void
 }
@@ -22,6 +23,7 @@ function formatMinorUnitsForInput(amountMinor: number): string {
 function AccountEditDialog({
   account,
   openingBalanceEditable,
+  returnFocusTo,
   onUpdateAccount,
   onClose,
 }: AccountEditDialogProps) {
@@ -85,6 +87,7 @@ function AccountEditDialog({
       titleId="edit-account-title"
       onClose={onClose}
       isBusy={isSaving}
+      returnFocusTo={returnFocusTo}
       className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
     >
       <h2 id="edit-account-title" className="text-lg font-semibold text-slate-900">

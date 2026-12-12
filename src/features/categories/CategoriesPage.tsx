@@ -26,6 +26,12 @@ function CategoriesPage({
   onDeleteCategory,
 }: CategoriesPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
+  const [editTrigger, setEditTrigger] = useState<HTMLButtonElement | null>(null)
+
+  function handleEditCategory(category: Category, trigger: HTMLButtonElement) {
+    setEditTrigger(trigger)
+    setSelectedCategory(category)
+  }
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
@@ -40,14 +46,14 @@ function CategoriesPage({
         <CategorySection
           type="income"
           categories={categories}
-          onEditCategory={setSelectedCategory}
+          onEditCategory={handleEditCategory}
           onDeleteCategory={onDeleteCategory}
         />
 
         <CategorySection
           type="expense"
           categories={categories}
-          onEditCategory={setSelectedCategory}
+          onEditCategory={handleEditCategory}
           onDeleteCategory={onDeleteCategory}
         />
       </div>
@@ -57,6 +63,7 @@ function CategoriesPage({
           key={selectedCategory.id}
           category={selectedCategory}
           onUpdateCategory={onUpdateCategory}
+          returnFocusTo={editTrigger}
           onClose={() => setSelectedCategory(null)}
         />
       )}

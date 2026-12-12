@@ -32,6 +32,7 @@ function AccountsPage({
   const [selectedAccount, setSelectedAccount] = useState<Account | null>(null)
   const [accountToDelete, setAccountToDelete] = useState<Account | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
+  const [editTrigger, setEditTrigger] = useState<HTMLButtonElement | null>(null)
 
   const activeAccounts = accounts.filter((account) => account.archivedAt === null)
   const establishedCurrency = accounts[0]?.currency ?? null
@@ -127,7 +128,10 @@ function AccountsPage({
 
                     <button
                       type="button"
-                      onClick={() => setSelectedAccount(account)}
+                      onClick={(event) => {
+                        setEditTrigger(event.currentTarget)
+                        setSelectedAccount(account)
+                      }}
                       className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                     >
                       Edit
@@ -315,6 +319,7 @@ function AccountsPage({
                 transaction.destinationAccountId === selectedAccount.id,
             )
           }
+          returnFocusTo={editTrigger}
           onUpdateAccount={onUpdateAccount}
           onClose={() => setSelectedAccount(null)}
         />

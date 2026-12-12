@@ -34,6 +34,7 @@ function TransactionsPage({
   onDeleteTransaction,
 }: TransactionsPageProps) {
   const [editingTransaction, setEditingTransaction] = useState<Transaction | null>(null)
+  const [editTrigger, setEditTrigger] = useState<HTMLButtonElement | null>(null)
   const [deletingTransactionId, setDeletingTransactionId] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
   const [typeFilter, setTypeFilter] = useState<TransactionTypeFilter>('all')
@@ -114,6 +115,7 @@ function TransactionsPage({
           accounts={accounts}
           categories={categories}
           onUpdateTransaction={handleUpdateTransaction}
+          returnFocusTo={editTrigger}
           onClose={() => setEditingTransaction(null)}
         />
       )}
@@ -253,7 +255,10 @@ function TransactionsPage({
 
                     <button
                       type="button"
-                      onClick={() => setEditingTransaction(transaction)}
+                      onClick={(event) => {
+                        setEditTrigger(event.currentTarget)
+                        setEditingTransaction(transaction)
+                      }}
                       disabled={
                         deletingTransactionId === transaction.id ||
                         account === undefined ||

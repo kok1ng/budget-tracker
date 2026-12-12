@@ -13,6 +13,7 @@ interface TransactionEditDialogProps {
   accounts: Account[]
   categories: Category[]
   onUpdateTransaction: (id: string, input: UpdateTransactionInput) => Promise<Transaction>
+  returnFocusTo?: HTMLElement | null
   onClose: () => void
 }
 
@@ -21,6 +22,7 @@ function TransactionEditDialog({
   accounts,
   categories,
   onUpdateTransaction,
+  returnFocusTo,
   onClose,
 }: TransactionEditDialogProps) {
   const [isSaving, setIsSaving] = useState(false)
@@ -30,6 +32,7 @@ function TransactionEditDialog({
       titleId="edit-transaction-title"
       onClose={onClose}
       isBusy={isSaving}
+      returnFocusTo={returnFocusTo}
       className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
     >
       <TransactionForm
