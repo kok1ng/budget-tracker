@@ -26,6 +26,7 @@ type TransactionFormProps = TransactionFormCommonProps &
         transaction: Transaction
         onUpdateTransaction: (id: string, input: UpdateTransactionInput) => Promise<Transaction>
         onCancelEdit: () => void
+        onSavingChange?: (isSaving: boolean) => void
       }
   )
 
@@ -85,7 +86,12 @@ function TransactionForm(props: TransactionFormProps) {
   if (activeAccounts.length === 0) {
     return (
       <section className="rounded-2xl border border-slate-200 bg-white p-6">
-        <h2 className="text-lg font-semibold text-slate-900">No active accounts</h2>
+        <h2
+          id={props.mode === 'edit' ? 'edit-transaction-title' : undefined}
+          className="text-lg font-semibold text-slate-900"
+        >
+          No active accounts
+        </h2>
         <p className="mt-2 text-sm text-slate-500">
           You need an active account before you can create a transaction. Visit the Accounts page to
           create one.
@@ -130,6 +136,10 @@ function TransactionForm(props: TransactionFormProps) {
     }
 
     setIsSaving(true)
+
+    if (props.mode === 'edit') {
+      props.onSavingChange?.(true)
+    }
 
     try {
       const commonInput = {
@@ -179,6 +189,10 @@ function TransactionForm(props: TransactionFormProps) {
       )
     } finally {
       setIsSaving(false)
+
+      if (props.mode === 'edit') {
+        props.onSavingChange?.(false)
+      }
     }
   }
 
@@ -238,6 +252,7 @@ function TransactionForm(props: TransactionFormProps) {
             type="text"
             inputMode="decimal"
             autoComplete="off"
+            autoFocus={props.mode === 'edit'}
             placeholder="e.g. 125.50"
             className={inputClassName}
             value={amount}
