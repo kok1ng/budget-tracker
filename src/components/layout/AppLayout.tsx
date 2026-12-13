@@ -20,11 +20,14 @@ function AppLayout({ children, activePage, onPageChange }: AppLayoutProps) {
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 md:flex">
       {/* Sidebar */}
-      <aside className="w-full border-b border-slate-200 bg-white px-5 py-6 md:min-h-screen md:w-64 md:border-b-0 md:border-r md:px-6">
+      <aside className="w-full border-b border-slate-200 bg-white px-5 py-6 md:flex md:min-h-screen md:w-64 md:flex-col md:border-b-0 md:border-r md:px-6">
         <div className="text-xl font-bold tracking-tight">Budget Tracker</div>
 
-        <nav className="mt-8" aria-label="Main navigation">
-          <ul className="flex gap-2 overflow-x-auto md:flex-col">
+        <nav
+          className="mt-8 md:min-h-0 md:flex-1 md:overflow-y-auto md:overflow-x-hidden md:px-2 md:py-2"
+          aria-label="Main navigation"
+        >
+          <ul className="flex gap-2 overflow-x-auto px-2 py-2 md:flex-col">
             {navigationItems.map((item) => (
               <li key={item.page}>
                 <button

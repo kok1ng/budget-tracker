@@ -67,7 +67,7 @@ export function ReportingSummary({ report, currency }: ReportingSummaryProps) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {metrics.map((metric) => (
           <Card key={metric.title}>
-            <h2 className="text-sm font-medium text-slate-500">{metric.title}</h2>
+            <p className="text-sm font-medium text-slate-500">{metric.title}</p>
 
             <p className="mt-2 text-2xl font-semibold text-slate-900">
               {formatAmount(metric.amount, currency)}

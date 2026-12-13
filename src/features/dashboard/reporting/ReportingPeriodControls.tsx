@@ -179,9 +179,9 @@ export function ReportingPeriodControls({
             Previous
           </button>
 
-          <h2 className="font-semibold">
+          <p className="font-semibold">
             {currentMonthToDate ? 'Month to date' : getMonthLabel(selection)}
-          </h2>
+          </p>
 
           <button
             type="button"
