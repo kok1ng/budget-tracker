@@ -5,21 +5,20 @@ import type { CreateCategoryInput } from '../../services/categories/category.ser
 
 interface CategoryFormProps {
   onCreateCategory: (input: CreateCategoryInput) => Promise<Category>
+  onSuccess?: () => void
 }
 
-function CategoryForm({ onCreateCategory }: CategoryFormProps) {
+function CategoryForm({ onCreateCategory, onSuccess }: CategoryFormProps) {
   const [name, setName] = useState('')
   const [type, setType] = useState<CategoryType>('expense')
 
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
     setErrorMessage(null)
-    setSuccessMessage(null)
 
     const trimmedName = name.trim()
 
@@ -38,7 +37,7 @@ function CategoryForm({ onCreateCategory }: CategoryFormProps) {
 
       setName('')
       setType('expense')
-      setSuccessMessage('Category created successfully.')
+      onSuccess?.()
     } catch (error) {
       setErrorMessage(
         error instanceof Error
@@ -93,12 +92,6 @@ function CategoryForm({ onCreateCategory }: CategoryFormProps) {
         {errorMessage !== null && (
           <p role="alert" className="text-sm text-red-600">
             {errorMessage}
-          </p>
-        )}
-
-        {successMessage !== null && (
-          <p role="status" className="text-sm text-green-700">
-            {successMessage}
           </p>
         )}
 

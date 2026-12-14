@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { formatMoney } from '../../domain/money/money.utils'
 import type { Account } from '../../domain/accounts/account.types'
 import type { Transaction } from '../../domain/transactions/transaction.types'
@@ -7,6 +7,7 @@ import type {
   UpdateTransactionInput,
 } from '../../services/transactions/transaction.service.types'
 import type { Category } from '../../domain/categories/category.types'
+import { AddMenuButton, AddMenuPanel } from '../../components/ui/AddMenu'
 
 import PageHeader from '../../components/ui/PageHeader'
 import TransactionForm from './TransactionForm'
@@ -40,6 +41,55 @@ function TransactionsPage({
   const [typeFilter, setTypeFilter] = useState<TransactionTypeFilter>('all')
   const [accountFilter, setAccountFilter] = useState('all')
   const [sortOrder, setSortOrder] = useState<TransactionSortOrder>('newest')
+
+  const [isAddMenuOpen, setIsAddMenuOpen] = useState(false)
+  const [isTransactionFormOpen, setIsTransactionFormOpen] = useState(false)
+  const [selectedInitialType, setSelectedInitialType] = useState<'income' | 'expense' | 'transfer'>(
+    'expense',
+  )
+
+  const addMenuId = useId()
+  const addButtonRef = useRef<HTMLButtonElement>(null)
+
+  const activeAccounts = accounts.filter((account) => !account.archivedAt)
+
+  const addMenuActions = [
+    {
+      id: 'income',
+      label: 'Add income',
+      description: 'Record money received.',
+      onSelect: () => {
+        setSelectedInitialType('income')
+        setIsTransactionFormOpen(true)
+      },
+    },
+    {
+      id: 'expense',
+      label: 'Add expense',
+      description: 'Record money spent.',
+      onSelect: () => {
+        setSelectedInitialType('expense')
+        setIsTransactionFormOpen(true)
+      },
+    },
+    {
+      id: 'transfer',
+      label: 'Add transfer',
+      description:
+        activeAccounts.length >= 2
+          ? 'Move money between accounts.'
+          : 'Requires at least two active accounts.',
+      disabled: activeAccounts.length < 2,
+      onSelect: () => {
+        setSelectedInitialType('transfer')
+        setIsTransactionFormOpen(true)
+      },
+    },
+  ]
+
+  const handleCloseAddMenu = useCallback(() => {
+    setIsAddMenuOpen(false)
+  }, [])
 
   const filteredTransactions = transactions
     .filter((transaction) => {
@@ -94,19 +144,50 @@ function TransactionsPage({
   }
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      <PageHeader title="Transactions" description="Manage your income, expenses, and transfers." />
+      <PageHeader
+        title="Transactions"
+        description="Manage your income, expenses, and transfers."
+        actions={
+          <AddMenuButton
+            isOpen={isAddMenuOpen || isTransactionFormOpen}
+            onToggle={() => {
+              if (isAddMenuOpen || isTransactionFormOpen) {
+                setIsAddMenuOpen(false)
+                setIsTransactionFormOpen(false)
+              } else {
+                setIsAddMenuOpen(true)
+              }
+            }}
+            panelId={addMenuId}
+            buttonRef={addButtonRef}
+          />
+        }
+        below={
+          <AddMenuPanel
+            isOpen={isAddMenuOpen}
+            onClose={handleCloseAddMenu}
+            actions={addMenuActions}
+            panelId={addMenuId}
+            triggerRef={addButtonRef}
+          />
+        }
+      />
       {deleteError !== null && (
         <p role="alert" className="text-sm text-red-600">
           {deleteError}
         </p>
       )}
 
-      <TransactionForm
-        mode="create"
-        accounts={accounts}
-        categories={categories}
-        onCreateTransaction={onCreateTransaction}
-      />
+      {isTransactionFormOpen && (
+        <TransactionForm
+          mode="create"
+          initialType={selectedInitialType}
+          accounts={accounts}
+          categories={categories}
+          onCreateTransaction={onCreateTransaction}
+          onSuccess={() => setIsTransactionFormOpen(false)}
+        />
+      )}
 
       {editingTransaction !== null && (
         <TransactionEditDialog

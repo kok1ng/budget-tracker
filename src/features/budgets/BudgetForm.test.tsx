@@ -39,16 +39,19 @@ function renderBudgetForm({
     updatedAt: '2026-11-24T10:00:00.000Z',
   } satisfies Budget)
 
+  const onSuccess = vi.fn()
+
   render(
     <BudgetForm
       categories={categories}
       budgets={budgets}
       currency="USD"
       onCreateBudget={onCreateBudget}
+      onSuccess={onSuccess}
     />,
   )
 
-  return { onCreateBudget }
+  return { onCreateBudget, onSuccess }
 }
 
 describe('BudgetForm', () => {
@@ -63,7 +66,7 @@ describe('BudgetForm', () => {
   })
 
   it('creates a budget with the selected category, month, and amount', async () => {
-    const { onCreateBudget } = renderBudgetForm()
+    const { onCreateBudget, onSuccess } = renderBudgetForm()
 
     const currentPeriod = (screen.getByLabelText('Budget month') as HTMLInputElement).value
     const [year, month] = currentPeriod.split('-').map(Number)
@@ -85,7 +88,7 @@ describe('BudgetForm', () => {
       })
     })
 
-    expect(screen.getByRole('status')).toHaveTextContent('Budget created successfully.')
+    expect(onSuccess).toHaveBeenCalledTimes(1)
     expect(screen.getByLabelText('Monthly limit (USD)')).toHaveValue('')
   })
 

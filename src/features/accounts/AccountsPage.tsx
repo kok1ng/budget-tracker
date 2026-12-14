@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import type { Account } from '../../domain/accounts/account.types'
 import type { Transaction } from '../../domain/transactions/transaction.types'
 import { calculateAccountBalance } from '../../domain/accounts/account.calculations'
@@ -7,6 +7,7 @@ import type { CreateAccountInput } from '../../domain/accounts/account.types'
 import type { UpdateAccountInput } from '../../services/accounts/account.service.types'
 
 import PageHeader from '../../components/ui/PageHeader'
+import { AddMenuButton, AddMenuPanel } from '../../components/ui/AddMenu'
 import AccountForm from './AccountForm'
 import AccountEditDialog from './AccountEditDialog'
 
@@ -33,6 +34,16 @@ function AccountsPage({
   const [accountToDelete, setAccountToDelete] = useState<Account | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [editTrigger, setEditTrigger] = useState<HTMLButtonElement | null>(null)
+
+  const [isAddMenuOpen, setIsAddMenuOpen] = useState(false)
+  const [isAccountFormOpen, setIsAccountFormOpen] = useState(false)
+
+  const addMenuId = useId()
+  const addButtonRef = useRef<HTMLButtonElement>(null)
+
+  const handleCloseAddMenu = useCallback(() => {
+    setIsAddMenuOpen(false)
+  }, [])
 
   const activeAccounts = accounts.filter((account) => account.archivedAt === null)
   const establishedCurrency = accounts[0]?.currency ?? null
@@ -88,9 +99,49 @@ function AccountsPage({
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
-      <PageHeader title="Accounts" description="Manage your accounts and track their balances." />
+      <PageHeader
+        title="Accounts"
+        description="Manage your accounts and track their balances."
+        actions={
+          <AddMenuButton
+            isOpen={isAddMenuOpen || isAccountFormOpen}
+            onToggle={() => {
+              if (isAddMenuOpen || isAccountFormOpen) {
+                setIsAddMenuOpen(false)
+                setIsAccountFormOpen(false)
+              } else {
+                setIsAddMenuOpen(true)
+              }
+            }}
+            panelId={addMenuId}
+            buttonRef={addButtonRef}
+          />
+        }
+        below={
+          <AddMenuPanel
+            isOpen={isAddMenuOpen}
+            onClose={handleCloseAddMenu}
+            panelId={addMenuId}
+            triggerRef={addButtonRef}
+            actions={[
+              {
+                id: 'account',
+                label: 'Add account',
+                description: 'Create a new financial account.',
+                onSelect: () => setIsAccountFormOpen(true),
+              },
+            ]}
+          />
+        }
+      />
 
-      <AccountForm establishedCurrency={establishedCurrency} onCreateAccount={onCreateAccount} />
+      {isAccountFormOpen && (
+        <AccountForm
+          establishedCurrency={establishedCurrency}
+          onCreateAccount={onCreateAccount}
+          onSuccess={() => setIsAccountFormOpen(false)}
+        />
+      )}
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900">Active accounts</h2>

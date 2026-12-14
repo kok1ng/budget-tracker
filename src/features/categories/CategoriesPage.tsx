@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 
 import PageHeader from '../../components/ui/PageHeader'
 
@@ -7,6 +7,7 @@ import type {
   CreateCategoryInput,
   UpdateCategoryInput,
 } from '../../services/categories/category.service.types'
+import { AddMenuButton, AddMenuPanel } from '../../components/ui/AddMenu'
 
 import CategoryForm from './CategoryForm'
 import CategorySection from './CategorySection'
@@ -28,19 +29,67 @@ function CategoriesPage({
   const [selectedCategory, setSelectedCategory] = useState<Category | null>(null)
   const [editTrigger, setEditTrigger] = useState<HTMLButtonElement | null>(null)
 
+  const [isAddMenuOpen, setIsAddMenuOpen] = useState(false)
+  const [isCategoryFormOpen, setIsCategoryFormOpen] = useState(false)
+
+  const addMenuId = useId()
+  const addButtonRef = useRef<HTMLButtonElement>(null)
+
+  const handleCloseAddMenu = useCallback(() => {
+    setIsAddMenuOpen(false)
+  }, [])
+
   function handleEditCategory(category: Category, trigger: HTMLButtonElement) {
     setEditTrigger(trigger)
     setSelectedCategory(category)
   }
+
+  const addMenuActions = [
+    {
+      id: 'category',
+      label: 'Add category',
+      description: 'Create an income or expense category.',
+      onSelect: () => setIsCategoryFormOpen(true),
+    },
+  ]
 
   return (
     <div className="mx-auto max-w-6xl space-y-8">
       <PageHeader
         title="Categories"
         description="Organize your income and expenses into categories."
+        actions={
+          <AddMenuButton
+            isOpen={isAddMenuOpen || isCategoryFormOpen}
+            onToggle={() => {
+              if (isAddMenuOpen || isCategoryFormOpen) {
+                setIsAddMenuOpen(false)
+                setIsCategoryFormOpen(false)
+              } else {
+                setIsAddMenuOpen(true)
+              }
+            }}
+            panelId={addMenuId}
+            buttonRef={addButtonRef}
+          />
+        }
+        below={
+          <AddMenuPanel
+            isOpen={isAddMenuOpen}
+            onClose={handleCloseAddMenu}
+            actions={addMenuActions}
+            panelId={addMenuId}
+            triggerRef={addButtonRef}
+          />
+        }
       />
 
-      <CategoryForm onCreateCategory={onCreateCategory} />
+      {isCategoryFormOpen && (
+        <CategoryForm
+          onCreateCategory={onCreateCategory}
+          onSuccess={() => setIsCategoryFormOpen(false)}
+        />
+      )}
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
         <CategorySection

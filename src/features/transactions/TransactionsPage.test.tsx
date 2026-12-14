@@ -72,6 +72,114 @@ const testTransfer: Transaction = {
 }
 
 describe('TransactionsPage', () => {
+  it('shows the Add button without displaying the creation form initially', () => {
+    render(
+      <TransactionsPage
+        transactions={[]}
+        accounts={[testAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument()
+    expect(screen.queryByLabelText('transaction-type')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add transaction' })).not.toBeInTheDocument()
+  })
+
+  it('opens the Add menu with all transaction actions', () => {
+    render(
+      <TransactionsPage
+        transactions={[]}
+        accounts={[testAccount, secondTestAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(screen.getByRole('button', { name: /Add income/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Add expense/ })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /Add transfer/ })).toBeInTheDocument()
+  })
+
+  it.each([
+    { action: 'Add income', type: 'income' },
+    { action: 'Add expense', type: 'expense' },
+    { action: 'Add transfer', type: 'transfer' },
+  ] as const)('opens the $type form when $action is selected', ({ action, type }) => {
+    render(
+      <TransactionsPage
+        transactions={[]}
+        accounts={[testAccount, secondTestAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fireEvent.click(screen.getByRole('button', { name: new RegExp(action) }))
+
+    const transactionForm = screen.getByRole('button', { name: 'Add transaction' }).closest('form')
+
+    expect(transactionForm).not.toBeNull()
+
+    expect(within(transactionForm!).getByLabelText('Transaction type')).toHaveValue(type)
+    expect(screen.queryByRole('button', { name: new RegExp(action) })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  })
+
+  it('disables the transfer action when fewer than two active accounts exist', () => {
+    render(
+      <TransactionsPage
+        transactions={[]}
+        accounts={[testAccount, archivedAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(screen.getByRole('button', { name: /Add transfer/ })).toBeDisabled()
+  })
+
+  it('closes the creation form when the Add button is clicked', () => {
+    render(
+      <TransactionsPage
+        transactions={[]}
+        accounts={[testAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fireEvent.click(screen.getByRole('button', { name: /Add expense/ }))
+
+    const transactionForm = screen.getByRole('button', { name: 'Add transaction' }).closest('form')
+
+    expect(transactionForm).not.toBeNull()
+
+    expect(within(transactionForm!).getByLabelText('Transaction type')).toHaveValue('expense')
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(screen.queryByRole('button', { name: 'Add transaction' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument()
+  })
+
   it('displays an expense with the correct formatted amount and minus sign', () => {
     render(
       <TransactionsPage
@@ -106,7 +214,7 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    expect(screen.getByText('Food & groceries')).toBeInTheDocument()
+    expect(screen.getByRole('listitem')).toHaveTextContent('Food & groceries')
   })
 
   it('displays an income with the correct formatted amount and plus sign', () => {
@@ -167,8 +275,6 @@ describe('TransactionsPage', () => {
 
     expect(dialog).toBeInTheDocument()
     expect(within(dialog).getByRole('heading', { name: 'Edit transaction' })).toBeInTheDocument()
-
-    expect(screen.getByRole('heading', { name: 'Add transaction' })).toBeInTheDocument()
 
     expect(
       within(dialog).getByLabelText('Transaction type', {
@@ -253,8 +359,6 @@ describe('TransactionsPage', () => {
     await waitFor(() => {
       expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     })
-
-    expect(screen.getByRole('heading', { name: 'Add transaction' })).toBeInTheDocument()
   })
 
   it('keeps the edit dialog open and preserves values when updating fails', async () => {
@@ -327,7 +431,6 @@ describe('TransactionsPage', () => {
     fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Cancel' }))
 
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-    expect(screen.getByRole('heading', { name: 'Add transaction' })).toBeInTheDocument()
     expect(onUpdateTransaction).not.toHaveBeenCalled()
   })
 

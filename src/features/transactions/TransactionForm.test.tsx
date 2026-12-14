@@ -229,8 +229,9 @@ describe('TransactionForm', () => {
     expect(screen.queryByRole('button', { name: 'Add transaction' })).not.toBeInTheDocument()
   })
 
-  it('creates an expense with the expected input', async () => {
+  it('creates an expense with the expected input and calls onSuccess', async () => {
     const onCreateTransaction = vi.fn().mockResolvedValue(testTransaction)
+    const onSuccess = vi.fn()
 
     render(
       <TransactionForm
@@ -238,8 +239,11 @@ describe('TransactionForm', () => {
         accounts={[activeAccount]}
         categories={[]}
         onCreateTransaction={onCreateTransaction}
+        onSuccess={onSuccess}
       />,
     )
+
+    expect(screen.getByLabelText('Transaction type')).toHaveValue('expense')
 
     fillValidForm()
     submitForm()
@@ -255,7 +259,7 @@ describe('TransactionForm', () => {
       })
     })
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Transaction created successfully.')
+    expect(onSuccess).toHaveBeenCalledOnce()
   })
 
   it('creates an income transaction when income is selected', async () => {
@@ -267,6 +271,7 @@ describe('TransactionForm', () => {
     render(
       <TransactionForm
         mode="create"
+        initialType="income"
         accounts={[activeAccount]}
         categories={[]}
         onCreateTransaction={onCreateTransaction}
@@ -338,8 +343,11 @@ describe('TransactionForm', () => {
     expect(onCreateTransaction).not.toHaveBeenCalled()
   })
 
-  it('resets the form after successful creation', async () => {
-    const onCreateTransaction = vi.fn().mockResolvedValue(testTransaction)
+  it('does not call onSuccess when creation fails', async () => {
+    const onCreateTransaction = vi
+      .fn()
+      .mockRejectedValue(new Error('Insufficient account balance.'))
+    const onSuccess = vi.fn()
 
     render(
       <TransactionForm
@@ -347,18 +355,18 @@ describe('TransactionForm', () => {
         accounts={[activeAccount]}
         categories={[]}
         onCreateTransaction={onCreateTransaction}
+        onSuccess={onSuccess}
       />,
     )
 
     fillValidForm()
     submitForm()
 
-    await screen.findByText('Transaction created successfully.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Insufficient account balance.')
 
-    expect(screen.getByLabelText('Transaction type')).toHaveValue('expense')
-    expect(screen.getByLabelText('Amount')).toHaveValue('')
-    expect(screen.getByLabelText('Description')).toHaveValue('')
-    expect(screen.getByLabelText('Account')).toHaveValue('account-1')
+    expect(screen.getByLabelText('Amount')).toHaveValue('125.50')
+    expect(screen.getByLabelText('Description')).toHaveValue('Groceries')
+    expect(onSuccess).not.toHaveBeenCalled()
   })
 
   it('preserves form values and displays an error after failed creation', async () => {
@@ -395,6 +403,7 @@ describe('TransactionForm', () => {
           resolveCreation = resolve
         }),
     )
+    const onSuccess = vi.fn()
 
     render(
       <TransactionForm
@@ -402,6 +411,7 @@ describe('TransactionForm', () => {
         accounts={[activeAccount]}
         categories={[]}
         onCreateTransaction={onCreateTransaction}
+        onSuccess={onSuccess}
       />,
     )
 
@@ -412,7 +422,9 @@ describe('TransactionForm', () => {
 
     resolveCreation(testTransaction)
 
-    await screen.findByText('Transaction created successfully.')
+    await waitFor(() => {
+      expect(onSuccess).toHaveBeenCalledOnce()
+    })
 
     expect(screen.getByRole('button', { name: 'Add transaction' })).toBeEnabled()
   })
@@ -626,6 +638,7 @@ describe('TransactionForm', () => {
 
   it('creates a transfer with the expected input', async () => {
     const onCreateTransaction = vi.fn().mockResolvedValue(testTransfer)
+    const onSuccess = vi.fn()
 
     render(
       <TransactionForm
@@ -633,6 +646,7 @@ describe('TransactionForm', () => {
         accounts={[activeAccount, secondActiveAccount]}
         categories={[]}
         onCreateTransaction={onCreateTransaction}
+        onSuccess={onSuccess}
       />,
     )
 
@@ -650,7 +664,7 @@ describe('TransactionForm', () => {
       })
     })
 
-    expect(await screen.findByRole('status')).toHaveTextContent('Transaction created successfully.')
+    expect(onSuccess).toHaveBeenCalledOnce()
   })
 
   it('renders the edit form with the selected transfer values', () => {

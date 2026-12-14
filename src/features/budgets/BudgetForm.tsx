@@ -13,9 +13,10 @@ interface BudgetFormProps {
   currency: CurrencyCode | null
   budgets: Budget[]
   onCreateBudget: (input: CreateBudgetInput) => Promise<Budget>
+  onSuccess?: () => void
 }
 
-function BudgetForm({ categories, currency, budgets, onCreateBudget }: BudgetFormProps) {
+function BudgetForm({ categories, currency, budgets, onCreateBudget, onSuccess }: BudgetFormProps) {
   const expenseCategories = categories.filter((category) => category.type === 'expense')
 
   const [categoryId, setCategoryId] = useState('')
@@ -23,7 +24,6 @@ function BudgetForm({ categories, currency, budgets, onCreateBudget }: BudgetFor
   const [amount, setAmount] = useState('')
   const [isSaving, setIsSaving] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
-  const [successMessage, setSuccessMessage] = useState<string | null>(null)
 
   const [yearText, monthText] = period.split('-')
   const year = Number(yearText)
@@ -37,7 +37,6 @@ function BudgetForm({ categories, currency, budgets, onCreateBudget }: BudgetFor
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setErrorMessage(null)
-    setSuccessMessage(null)
 
     if (categoryId.length === 0) {
       setErrorMessage('Please select an expense category.')
@@ -66,7 +65,7 @@ function BudgetForm({ categories, currency, budgets, onCreateBudget }: BudgetFor
     try {
       await onCreateBudget({ categoryId, year, month, limitMinor })
       setAmount('')
-      setSuccessMessage('Budget created successfully.')
+      onSuccess?.()
     } catch (error) {
       setErrorMessage(error instanceof Error ? error.message : 'An unexpected error occurred.')
     } finally {
@@ -155,12 +154,6 @@ function BudgetForm({ categories, currency, budgets, onCreateBudget }: BudgetFor
         {errorMessage !== null && (
           <p role="alert" className="text-sm text-red-700">
             {errorMessage}
-          </p>
-        )}
-
-        {successMessage !== null && (
-          <p role="status" className="text-sm text-green-700">
-            {successMessage}
           </p>
         )}
 

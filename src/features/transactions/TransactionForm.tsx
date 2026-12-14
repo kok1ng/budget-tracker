@@ -19,7 +19,9 @@ type TransactionFormProps = TransactionFormCommonProps &
   (
     | {
         mode: 'create'
+        initialType?: FormTransactionType
         onCreateTransaction: (input: CreateTransactionInput) => Promise<Transaction>
+        onSuccess?: () => void
       }
     | {
         mode: 'edit'
@@ -44,7 +46,7 @@ function TransactionForm(props: TransactionFormProps) {
   const activeAccounts = accounts.filter((account) => account.archivedAt === null)
 
   const [type, setType] = useState<FormTransactionType>(
-    props.mode === 'edit' ? props.transaction.type : 'expense',
+    props.mode === 'edit' ? props.transaction.type : (props.initialType ?? 'expense'),
   )
 
   const [amount, setAmount] = useState(
@@ -164,19 +166,7 @@ function TransactionForm(props: TransactionFormProps) {
 
       if (props.mode === 'create') {
         await props.onCreateTransaction(input)
-
-        const initialAccountId = activeAccounts[0]?.id ?? ''
-
-        setType('expense')
-        setCategoryId('')
-        setAmount('')
-        setDescription('')
-        setAccountId(initialAccountId)
-        setDestinationAccountId(
-          activeAccounts.find((account) => account.id !== initialAccountId)?.id ?? '',
-        )
-        setDate(getLocalDateString())
-        setSuccessMessage('Transaction created successfully.')
+        props.onSuccess?.()
       } else {
         await props.onUpdateTransaction(props.transaction.id, input)
         setSuccessMessage('Transaction updated successfully.')

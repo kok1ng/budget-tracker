@@ -55,7 +55,49 @@ function openEditDialog() {
   return screen.getByRole('dialog')
 }
 
+function openAccountForm() {
+  fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+  fireEvent.click(screen.getByRole('button', { name: /^Add account/ }))
+}
+
 describe('AccountsPage', () => {
+  it('hides the account form initially', () => {
+    renderAccountsPage()
+
+    expect(screen.queryByLabelText('Account name')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument()
+  })
+
+  it('opens the account form after selecting Add account', () => {
+    renderAccountsPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(screen.getByRole('button', { name: /^Add account/ })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: /^Add account/ }))
+
+    expect(screen.getByLabelText('Account name')).toBeInTheDocument()
+    expect(
+      screen.queryByRole('button', {
+        name: /^Add accountCreate a new financial account\./,
+      }),
+    ).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  })
+
+  it('closes the account form and returns to the initial state', () => {
+    renderAccountsPage()
+
+    openAccountForm()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(screen.queryByLabelText('Account name')).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Add account' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument()
+  })
+
   it('shows the edit button only for active accounts', () => {
     renderAccountsPage([testAccount, archivedAccount])
 
@@ -303,6 +345,8 @@ describe('AccountsPage', () => {
   it('allows choosing a currency when no accounts exist', () => {
     renderAccountsPage([])
 
+    openAccountForm()
+
     const currencySelect = screen.getByLabelText('Currency')
 
     expect(currencySelect).toBeEnabled()
@@ -311,6 +355,8 @@ describe('AccountsPage', () => {
 
   it('locks the currency selector to the existing account currency', () => {
     renderAccountsPage()
+
+    openAccountForm()
 
     const currencySelect = screen.getByLabelText('Currency')
 
@@ -325,6 +371,8 @@ describe('AccountsPage', () => {
     }
 
     renderAccountsPage([archivedEuroAccount])
+
+    openAccountForm()
 
     const currencySelect = screen.getByLabelText('Currency')
 
@@ -349,6 +397,8 @@ describe('AccountsPage', () => {
         onRestoreAccount={vi.fn().mockResolvedValue(archivedAccount)}
       />,
     )
+
+    openAccountForm()
 
     fireEvent.change(screen.getByLabelText('Account name'), {
       target: { value: 'Euro account' },

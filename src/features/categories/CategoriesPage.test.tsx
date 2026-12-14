@@ -45,6 +45,41 @@ function renderCategoriesPage(categories: Category[] = testCategories) {
 }
 
 describe('CategoriesPage', () => {
+  it('initially shows the Add button without the category form', () => {
+    renderCategoriesPage()
+
+    expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument()
+  })
+
+  it('opens the Add menu with the category action', () => {
+    renderCategoriesPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+
+    expect(screen.getByRole('button', { name: /Add category/ })).toBeInTheDocument()
+  })
+
+  it('opens the category form after selecting Add category', () => {
+    renderCategoriesPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fireEvent.click(screen.getByRole('button', { name: /Add category/ }))
+
+    expect(screen.getByLabelText('Category name')).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Close' })).toBeInTheDocument()
+  })
+
+  it('closes the category form when the Add button is clicked', () => {
+    renderCategoriesPage()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fireEvent.click(screen.getByRole('button', { name: /Add category/ }))
+    fireEvent.click(screen.getByRole('button', { name: 'Close' }))
+
+    expect(screen.queryByLabelText('Category name')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument()
+  })
+
   it('renders both income and expense category sections', () => {
     renderCategoriesPage()
 
@@ -65,6 +100,9 @@ describe('CategoriesPage', () => {
   it('creates a category with the entered name and selected type', async () => {
     const { onCreateCategory } = renderCategoriesPage()
 
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fireEvent.click(screen.getByRole('button', { name: /Add category/ }))
+
     fireEvent.change(screen.getByLabelText('Category name'), {
       target: { value: '  Freelance income  ' },
     })
@@ -82,13 +120,17 @@ describe('CategoriesPage', () => {
       })
     })
 
-    expect(screen.getByRole('status')).toHaveTextContent('Category created successfully.')
+    expect(screen.queryByLabelText('Category name')).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Add' })).toBeInTheDocument()
   })
 
   it('displays an error when category creation fails', async () => {
     const { onCreateCategory } = renderCategoriesPage()
 
     onCreateCategory.mockRejectedValueOnce(new Error('A category with this name already exists.'))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Add' }))
+    fireEvent.click(screen.getByRole('button', { name: /Add category/ }))
 
     fireEvent.change(screen.getByLabelText('Category name'), {
       target: { value: 'Groceries' },
@@ -99,6 +141,8 @@ describe('CategoriesPage', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent(
       'A category with this name already exists.',
     )
+
+    expect(screen.getByLabelText('Category name')).toHaveValue('Groceries')
   })
 
   it('opens the edit dialog with the selected category values', () => {

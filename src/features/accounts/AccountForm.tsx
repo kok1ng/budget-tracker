@@ -7,6 +7,7 @@ import { parseAmountToMinorUnits } from '../shared/money-input.utils'
 interface AccountFormProps {
   establishedCurrency: CurrencyCode | null
   onCreateAccount: (input: CreateAccountInput) => Promise<unknown>
+  onSuccess: () => void
 }
 
 const accountTypes: { value: AccountType; label: string }[] = [
@@ -16,7 +17,7 @@ const accountTypes: { value: AccountType; label: string }[] = [
   { value: 'savings', label: 'Savings' },
 ]
 
-function AccountForm({ establishedCurrency, onCreateAccount }: AccountFormProps) {
+function AccountForm({ establishedCurrency, onCreateAccount, onSuccess }: AccountFormProps) {
   const [name, setName] = useState('')
   const [type, setType] = useState<AccountType>('debit_card')
   const [currency, setCurrency] = useState<'USD' | 'EUR'>('USD')
@@ -58,7 +59,7 @@ function AccountForm({ establishedCurrency, onCreateAccount }: AccountFormProps)
       setType('debit_card')
       setCurrency('USD')
       setOpeningBalance('')
-      setSuccessMessage('Account created successfully.')
+      onSuccess()
     } catch (error) {
       setErrorMessage(
         error instanceof Error
