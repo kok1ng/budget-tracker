@@ -204,36 +204,38 @@ export function ReportingPeriodControls({
           )}
         </div>
 
-        <div className="flex flex-wrap items-end gap-3">
-          <span className="pb-2 text-sm font-medium">Custom range:</span>
+        <div className="w-full sm:w-auto">
+          <span className="mb-2 block text-sm font-medium">Custom range:</span>
 
-          <div>
-            <label htmlFor="reporting-start-date" className="mb-1 block text-sm">
-              Start date
-            </label>
-            <input
-              id="reporting-start-date"
-              type="date"
-              value={startDate}
-              max={today}
-              onChange={(event) => handleStartDateChange(event.target.value)}
-              className="rounded border px-3 py-2"
-            />
-          </div>
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
+            <div className="min-w-0">
+              <label htmlFor="reporting-start-date" className="mb-1 block text-xs font-medium">
+                Start date
+              </label>
+              <input
+                id="reporting-start-date"
+                type="date"
+                value={startDate}
+                max={today}
+                onChange={(event) => handleStartDateChange(event.target.value)}
+                className="w-full min-w-0 rounded border px-2 py-2 text-sm"
+              />
+            </div>
 
-          <div>
-            <label htmlFor="reporting-end-date" className="mb-1 block text-sm">
-              End date
-            </label>
-            <input
-              id="reporting-end-date"
-              type="date"
-              value={endDate}
-              min={startDate || undefined}
-              max={today}
-              onChange={(event) => handleEndDateChange(event.target.value)}
-              className="rounded border px-3 py-2"
-            />
+            <div className="min-w-0">
+              <label htmlFor="reporting-end-date" className="mb-1 block text-xs font-medium">
+                End date
+              </label>
+              <input
+                id="reporting-end-date"
+                type="date"
+                value={endDate}
+                min={startDate || undefined}
+                max={today}
+                onChange={(event) => handleEndDateChange(event.target.value)}
+                className="w-full min-w-0 rounded border px-2 py-2 text-sm"
+              />
+            </div>
           </div>
         </div>
       </div>

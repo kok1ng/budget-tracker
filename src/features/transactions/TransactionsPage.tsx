@@ -279,7 +279,7 @@ function TransactionsPage({
             <p className="text-sm text-slate-500">No transactions match your filters.</p>
           </div>
         ) : (
-          <ul className="space-y-4">
+          <ul className="divide-y divide-slate-100">
             {filteredTransactions.map((transaction) => {
               const account = accounts.find((item) => item.id === transaction.accountId)
 
@@ -298,10 +298,13 @@ function TransactionsPage({
                   : categories.find((item) => item.id === transaction.categoryId)
 
               return (
-                <li key={transaction.id} className="flex items-center justify-between gap-4">
-                  <div>
-                    <p className="font-medium">{transaction.description}</p>
-                    <p className="text-sm text-slate-500">
+                <li
+                  key={transaction.id}
+                  className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                >
+                  <div className="min-w-0">
+                    <p className="break-words font-medium">{transaction.description}</p>
+                    <p className="break-words text-sm text-slate-500">
                       {transaction.type === 'transfer' ? (
                         <>
                           {account?.name ?? 'Unknown account'} →{' '}
@@ -316,9 +319,9 @@ function TransactionsPage({
                     </p>
                   </div>
 
-                  <div className="flex shrink-0 items-center gap-4">
+                  <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:gap-4">
                     <p
-                      className={`font-semibold ${
+                      className={`shrink-0 font-semibold ${
                         transaction.type === 'income'
                           ? 'text-green-600'
                           : transaction.type === 'expense'
@@ -346,7 +349,7 @@ function TransactionsPage({
                         account.archivedAt !== null ||
                         isDestinationAccountUnavailable
                       }
-                      className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
                     >
                       Edit
                     </button>
@@ -355,7 +358,7 @@ function TransactionsPage({
                       type="button"
                       onClick={() => handleDeleteTransaction(transaction)}
                       disabled={deletingTransactionId === transaction.id}
-                      className="rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="flex-1 rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
                     >
                       {deletingTransactionId === transaction.id ? 'Deleting...' : 'Delete'}
                     </button>

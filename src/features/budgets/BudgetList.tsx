@@ -109,28 +109,28 @@ function BudgetList({
 
             return (
               <li key={budget.id} className="py-5 first:pt-0 last:pb-0">
-                <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
-                  <div>
-                    <h3 className="font-medium text-slate-900">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <h3 className="break-words font-medium text-slate-900">
                       {category?.name ?? 'Unknown category'}
                     </h3>
                     <p className="text-sm text-slate-500">{period}</p>
-                  </div>
 
-                  <div className="flex items-center justify-between gap-4 sm:justify-end">
-                    <p className="text-sm font-semibold text-slate-900">
+                    <p className="mt-1 font-semibold text-slate-900">
                       {currency !== null
                         ? formatMoney(budget.limitMinor, currency)
                         : `${(budget.limitMinor / 100).toFixed(2)} (currency not set)`}
                     </p>
+                  </div>
 
+                  <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:shrink-0">
                     <button
                       type="button"
                       onClick={(event) => {
                         setEditTrigger(event.currentTarget)
                         setEditingBudget(budget)
                       }}
-                      className="text-sm font-medium text-blue-700 hover:text-blue-800"
+                      className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
                       aria-label={`Edit ${category?.name ?? 'budget'} budget`}
                     >
                       Edit
@@ -143,7 +143,7 @@ function BudgetList({
                         setBudgetToDelete(budget)
                       }}
                       disabled={isDeleting}
-                      className="text-sm font-medium text-red-700 hover:text-red-800 disabled:cursor-not-allowed disabled:opacity-50"
+                      className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                       aria-label={`Delete ${category?.name ?? 'budget'} budget`}
                     >
                       Delete

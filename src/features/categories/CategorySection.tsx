@@ -58,14 +58,15 @@ function CategorySection({
               key={category.id}
               className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
             >
-              <p className="font-medium text-slate-900">{category.name}</p>
+              <p className="min-w-0 break-words font-medium text-slate-900">{category.name}</p>
 
-              <div className="flex flex-wrap items-center gap-3">
+              <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:shrink-0">
                 <button
                   type="button"
                   onClick={(event) => onEditCategory(category, event.currentTarget)}
                   disabled={isDeleting}
-                  className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  //className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Edit
                 </button>
@@ -77,7 +78,8 @@ function CategorySection({
                     setCategoryToDelete(category)
                   }}
                   disabled={isDeleting}
-                  className="rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  //className="rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Delete
                 </button>
