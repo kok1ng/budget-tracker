@@ -53,6 +53,9 @@ function TransactionsPage({
 
   const activeAccounts = accounts.filter((account) => !account.archivedAt)
 
+  const [currentPage, setCurrentPage] = useState(1)
+  const [pageSize, setPageSize] = useState(10)
+
   const addMenuActions = [
     {
       id: 'income',
@@ -103,8 +106,27 @@ function TransactionsPage({
       )
     })
     .sort((a, b) => {
-      return sortOrder === 'newest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)
+      const dateComparison =
+        sortOrder === 'newest' ? b.date.localeCompare(a.date) : a.date.localeCompare(b.date)
+
+      if (dateComparison !== 0) {
+        return dateComparison
+      }
+
+      return sortOrder === 'newest'
+        ? b.createdAt.localeCompare(a.createdAt)
+        : a.createdAt.localeCompare(b.createdAt)
     })
+
+  const totalPages = Math.ceil(filteredTransactions.length / pageSize)
+
+  const lastAvailablePage = Math.max(totalPages, 1)
+  const effectivePage = Math.min(currentPage, lastAvailablePage)
+
+  const startIndex = (effectivePage - 1) * pageSize
+  const endIndex = startIndex + pageSize
+
+  const paginatedTransactions = filteredTransactions.slice(startIndex, endIndex)
 
   async function handleUpdateTransaction(
     id: string,
@@ -214,7 +236,10 @@ function TransactionsPage({
             <select
               id="transaction-type-filter"
               value={typeFilter}
-              onChange={(event) => setTypeFilter(event.target.value as TransactionTypeFilter)}
+              onChange={(event) => {
+                setTypeFilter(event.target.value as TransactionTypeFilter)
+                setCurrentPage(1)
+              }}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             >
               <option value="all">All types</option>
@@ -235,7 +260,10 @@ function TransactionsPage({
             <select
               id="transaction-account-filter"
               value={accountFilter}
-              onChange={(event) => setAccountFilter(event.target.value)}
+              onChange={(event) => {
+                setAccountFilter(event.target.value)
+                setCurrentPage(1)
+              }}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             >
               <option value="all">All accounts</option>
@@ -260,7 +288,10 @@ function TransactionsPage({
             <select
               id="transaction-sort-order"
               value={sortOrder}
-              onChange={(event) => setSortOrder(event.target.value as TransactionSortOrder)}
+              onChange={(event) => {
+                setSortOrder(event.target.value as TransactionSortOrder)
+                setCurrentPage(1)
+              }}
               className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
             >
               <option value="newest">Newest first</option>
@@ -279,94 +310,145 @@ function TransactionsPage({
             <p className="text-sm text-slate-500">No transactions match your filters.</p>
           </div>
         ) : (
-          <ul className="divide-y divide-slate-100">
-            {filteredTransactions.map((transaction) => {
-              const account = accounts.find((item) => item.id === transaction.accountId)
+          <>
+            <ul className="divide-y divide-slate-100">
+              {paginatedTransactions.map((transaction) => {
+                const account = accounts.find((item) => item.id === transaction.accountId)
 
-              const destinationAccount =
-                transaction.type === 'transfer' && transaction.destinationAccountId !== null
-                  ? accounts.find((item) => item.id === transaction.destinationAccountId)
-                  : undefined
+                const destinationAccount =
+                  transaction.type === 'transfer' && transaction.destinationAccountId !== null
+                    ? accounts.find((item) => item.id === transaction.destinationAccountId)
+                    : undefined
 
-              const isDestinationAccountUnavailable =
-                transaction.type === 'transfer' &&
-                (destinationAccount === undefined || destinationAccount.archivedAt !== null)
+                const isDestinationAccountUnavailable =
+                  transaction.type === 'transfer' &&
+                  (destinationAccount === undefined || destinationAccount.archivedAt !== null)
 
-              const category =
-                transaction.categoryId === null
-                  ? undefined
-                  : categories.find((item) => item.id === transaction.categoryId)
+                const category =
+                  transaction.categoryId === null
+                    ? undefined
+                    : categories.find((item) => item.id === transaction.categoryId)
 
-              return (
-                <li
-                  key={transaction.id}
-                  className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <p className="break-words font-medium">{transaction.description}</p>
-                    <p className="break-words text-sm text-slate-500">
-                      {transaction.type === 'transfer' ? (
-                        <>
-                          {account?.name ?? 'Unknown account'} →{' '}
-                          {destinationAccount?.name ?? 'Unknown account'}
-                        </>
-                      ) : (
-                        <>
-                          {account?.name ?? 'Unknown account'} · {category?.name ?? 'No category'}
-                        </>
-                      )}{' '}
-                      · {transaction.date}
-                    </p>
-                  </div>
+                return (
+                  <li
+                    key={transaction.id}
+                    className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                  >
+                    <div className="min-w-0">
+                      <p className="break-words font-medium">{transaction.description}</p>
+                      <p className="break-words text-sm text-slate-500">
+                        {transaction.type === 'transfer' ? (
+                          <>
+                            {account?.name ?? 'Unknown account'} →{' '}
+                            {destinationAccount?.name ?? 'Unknown account'}
+                          </>
+                        ) : (
+                          <>
+                            {account?.name ?? 'Unknown account'} · {category?.name ?? 'No category'}
+                          </>
+                        )}{' '}
+                        · {transaction.date}
+                      </p>
+                    </div>
 
-                  <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:gap-4">
-                    <p
-                      className={`shrink-0 font-semibold ${
-                        transaction.type === 'income'
-                          ? 'text-green-600'
+                    <div className="flex w-full shrink-0 items-center gap-2 sm:w-auto sm:gap-4">
+                      <p
+                        className={`shrink-0 font-semibold ${
+                          transaction.type === 'income'
+                            ? 'text-green-600'
+                            : transaction.type === 'expense'
+                              ? 'text-red-600'
+                              : 'text-slate-700'
+                        }`}
+                      >
+                        {transaction.type === 'income'
+                          ? '+'
                           : transaction.type === 'expense'
-                            ? 'text-red-600'
-                            : 'text-slate-700'
-                      }`}
-                    >
-                      {transaction.type === 'income'
-                        ? '+'
-                        : transaction.type === 'expense'
-                          ? '−'
-                          : ''}
-                      {formatMoney(transaction.amountMinor, transaction.currency)}
-                    </p>
+                            ? '−'
+                            : ''}
+                        {formatMoney(transaction.amountMinor, transaction.currency)}
+                      </p>
 
-                    <button
-                      type="button"
-                      onClick={(event) => {
-                        setEditTrigger(event.currentTarget)
-                        setEditingTransaction(transaction)
-                      }}
-                      disabled={
-                        deletingTransactionId === transaction.id ||
-                        account === undefined ||
-                        account.archivedAt !== null ||
-                        isDestinationAccountUnavailable
-                      }
-                      className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
-                    >
-                      Edit
-                    </button>
+                      <button
+                        type="button"
+                        onClick={(event) => {
+                          setEditTrigger(event.currentTarget)
+                          setEditingTransaction(transaction)
+                        }}
+                        disabled={
+                          deletingTransactionId === transaction.id ||
+                          account === undefined ||
+                          account.archivedAt !== null ||
+                          isDestinationAccountUnavailable
+                        }
+                        className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                      >
+                        Edit
+                      </button>
 
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteTransaction(transaction)}
-                      disabled={deletingTransactionId === transaction.id}
-                      className="flex-1 rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
-                    >
-                      {deletingTransactionId === transaction.id ? 'Deleting...' : 'Delete'}
-                    </button>
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteTransaction(transaction)}
+                        disabled={deletingTransactionId === transaction.id}
+                        className="flex-1 rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                      >
+                        {deletingTransactionId === transaction.id ? 'Deleting...' : 'Delete'}
+                      </button>
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+
+            <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+                <label htmlFor="transaction-page-size">Rows per page</label>
+
+                <select
+                  id="transaction-page-size"
+                  value={pageSize}
+                  onChange={(event) => {
+                    setPageSize(Number(event.target.value))
+                    setCurrentPage(1)
+                  }}
+                  className="rounded-lg border border-slate-300 px-2 py-1.5"
+                >
+                  <option value={10}>10</option>
+                  <option value={20}>20</option>
+                  <option value={50}>50</option>
+                </select>
+
+                <span>
+                  Showing {startIndex + 1}–{Math.min(endIndex, filteredTransactions.length)} of{' '}
+                  {filteredTransactions.length}
+                </span>
+              </div>
+
+              <div className="flex items-center justify-between gap-3 sm:justify-end">
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage(effectivePage - 1)}
+                  disabled={effectivePage <= 1}
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Previous
+                </button>
+
+                <span className="whitespace-nowrap text-sm text-slate-600">
+                  Page {effectivePage} of {totalPages}
+                </span>
+
+                <button
+                  type="button"
+                  onClick={() => setCurrentPage(effectivePage + 1)}
+                  disabled={effectivePage >= totalPages}
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                >
+                  Next
+                </button>
+              </div>
+            </div>
+          </>
         )}
       </div>
     </div>

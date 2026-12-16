@@ -71,6 +71,14 @@ const testTransfer: Transaction = {
   updatedAt: '2026-11-09T10:00:00.000Z',
 }
 
+const createTestTransactions = (count: number, incomeCount = 0): Transaction[] =>
+  Array.from({ length: count }, (_, index) => ({
+    ...testExpense,
+    id: `transaction-${index + 1}`,
+    description: `Transaction ${index + 1}`,
+    type: index < incomeCount ? 'income' : 'expense',
+  }))
+
 describe('TransactionsPage', () => {
   it('shows the Add button without displaying the creation form initially', () => {
     render(
@@ -953,5 +961,201 @@ describe('TransactionsPage', () => {
         selector: '#edit-transaction-type',
       }),
     ).toHaveValue('transfer')
+  })
+
+  it('displays 10 transactions per page by default', () => {
+    const transactions = createTestTransactions(21)
+
+    render(
+      <TransactionsPage
+        transactions={transactions}
+        accounts={[testAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(10)
+    expect(screen.getByText('Transaction 1')).toBeInTheDocument()
+    expect(screen.getByText('Transaction 10')).toBeInTheDocument()
+    expect(screen.queryByText('Transaction 11')).not.toBeInTheDocument()
+
+    expect(screen.getByText('Showing 1–10 of 21')).toBeInTheDocument()
+    expect(screen.getByText('Page 1 of 3')).toBeInTheDocument()
+  })
+
+  it('navigates between pages and disables navigation at the boundaries', () => {
+    render(
+      <TransactionsPage
+        transactions={createTestTransactions(21)}
+        accounts={[testAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    const previousButton = screen.getByRole('button', { name: 'Previous' })
+    const nextButton = screen.getByRole('button', { name: 'Next' })
+
+    expect(previousButton).toBeDisabled()
+    expect(nextButton).toBeEnabled()
+
+    fireEvent.click(nextButton)
+
+    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument()
+    expect(screen.getByText('Transaction 11')).toBeInTheDocument()
+    expect(screen.getByText('Transaction 20')).toBeInTheDocument()
+    expect(screen.queryByText('Transaction 1')).not.toBeInTheDocument()
+
+    fireEvent.click(nextButton)
+
+    expect(screen.getByText('Page 3 of 3')).toBeInTheDocument()
+    expect(screen.getByText('Transaction 21')).toBeInTheDocument()
+    expect(nextButton).toBeDisabled()
+    expect(previousButton).toBeEnabled()
+
+    fireEvent.click(previousButton)
+
+    expect(screen.getByText('Page 2 of 3')).toBeInTheDocument()
+    expect(nextButton).toBeEnabled()
+  })
+
+  it.each([
+    { pageSize: '20', expectedCount: 20, expectedPages: 'Page 1 of 2' },
+    { pageSize: '50', expectedCount: 21, expectedPages: 'Page 1 of 1' },
+  ])('changes the page size to $pageSize', ({ pageSize, expectedCount, expectedPages }) => {
+    render(
+      <TransactionsPage
+        transactions={createTestTransactions(21)}
+        accounts={[testAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    fireEvent.change(screen.getByLabelText('Rows per page'), {
+      target: { value: pageSize },
+    })
+
+    expect(screen.getAllByRole('listitem')).toHaveLength(expectedCount)
+    expect(screen.getByText(expectedPages)).toBeInTheDocument()
+  })
+
+  it('resets to page one when sorting or filtering changes', () => {
+    render(
+      <TransactionsPage
+        transactions={createTestTransactions(25, 15)}
+        accounts={[testAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+
+    expect(screen.getByText('Page 3 of 3')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Sort by date'), {
+      target: { value: 'oldest' },
+    })
+
+    expect(screen.getByText('Page 1 of 3')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+
+    fireEvent.change(
+      screen.getByLabelText('Transaction type', {
+        selector: '#transaction-type-filter',
+      }),
+      { target: { value: 'income' } },
+    )
+
+    expect(screen.getByText('Page 1 of 2')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(10)
+  })
+
+  it('displays a valid page when the transaction list shrinks', () => {
+    const { rerender } = render(
+      <TransactionsPage
+        transactions={createTestTransactions(25)}
+        accounts={[testAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Next' }))
+
+    expect(screen.getByText('Page 3 of 3')).toBeInTheDocument()
+
+    rerender(
+      <TransactionsPage
+        transactions={createTestTransactions(5)}
+        accounts={[testAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByText('Page 1 of 1')).toBeInTheDocument()
+    expect(screen.getAllByRole('listitem')).toHaveLength(5)
+    expect(screen.getByText('Transaction 1')).toBeInTheDocument()
+  })
+
+  it('sorts transactions on the same date by creation time, newest first', () => {
+    const transactions = [
+      {
+        ...testExpense,
+        id: 'early',
+        description: 'Early transaction',
+        createdAt: '2026-11-09T08:00:00.000Z',
+      },
+      {
+        ...testExpense,
+        id: 'late',
+        description: 'Late transaction',
+        createdAt: '2026-11-09T15:00:00.000Z',
+      },
+      {
+        ...testExpense,
+        id: 'middle',
+        description: 'Middle transaction',
+        createdAt: '2026-11-09T11:00:00.000Z',
+      },
+    ]
+
+    render(
+      <TransactionsPage
+        transactions={transactions}
+        accounts={[testAccount]}
+        categories={[testCategory]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    const descriptions = screen.getAllByText(/transaction$/i)
+
+    expect(descriptions.map((element) => element.textContent)).toEqual([
+      'Late transaction',
+      'Middle transaction',
+      'Early transaction',
+    ])
   })
 })
