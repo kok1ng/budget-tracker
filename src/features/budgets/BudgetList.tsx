@@ -1,3 +1,5 @@
+import { useId, useState } from 'react'
+
 import type { Budget } from '../../domain/budgets/budget.types'
 import type { BudgetProgress } from '../../domain/budgets/budget.calculations'
 import type { Category } from '../../domain/categories/category.types'
@@ -8,9 +10,8 @@ import type { UpdateBudgetInput } from '../../services/budgets/budget.service.ty
 import { calculateBudgetProgress } from '../../domain/budgets/budget.calculations'
 import { formatMoney } from '../../domain/money/money.utils'
 
-import { useState } from 'react'
-
 import BudgetEditDialog from './BudgetEditDialog'
+import Dialog from '../../components/ui/Dialog'
 
 interface BudgetListProps {
   budgets: Budget[]
@@ -53,9 +54,11 @@ function BudgetList({
   const [budgetToDelete, setBudgetToDelete] = useState<Budget | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteErrorMessage, setDeleteErrorMessage] = useState<string | null>(null)
+  const deleteBudgetHeadingId = useId()
+  const [deleteTrigger, setDeleteTrigger] = useState<HTMLButtonElement | null>(null)
 
   async function handleDeleteBudget() {
-    if (budgetToDelete === null) {
+    if (budgetToDelete === null || isDeleting) {
       return
     }
 
@@ -138,8 +141,9 @@ function BudgetList({
 
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={(event) => {
                         setDeleteErrorMessage(null)
+                        setDeleteTrigger(event.currentTarget)
                         setBudgetToDelete(budget)
                       }}
                       disabled={isDeleting}
@@ -219,13 +223,20 @@ function BudgetList({
           />
         )}
         {budgetToDelete !== null && (
-          <section
-            aria-labelledby="delete-budget-heading"
-            className="mt-6 rounded-xl border border-red-200 bg-red-50/50 p-5"
+          <Dialog
+            titleId={deleteBudgetHeadingId}
+            onClose={() => {
+              setDeleteErrorMessage(null)
+              setBudgetToDelete(null)
+            }}
+            isBusy={isDeleting}
+            closeOnBackdropClick
+            returnFocusTo={deleteTrigger}
+            className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
           >
-            <h3 id="delete-budget-heading" className="text-lg font-semibold text-slate-900">
+            <h2 id={deleteBudgetHeadingId} className="text-lg font-semibold text-slate-900">
               Delete this budget?
-            </h3>
+            </h2>
 
             <p className="mt-2 text-sm text-slate-600">
               This will permanently delete the budget for{' '}
@@ -249,6 +260,7 @@ function BudgetList({
                   setBudgetToDelete(null)
                 }}
                 disabled={isDeleting}
+                autoFocus
                 className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
               >
                 Cancel
@@ -263,7 +275,7 @@ function BudgetList({
                 {isDeleting ? 'Deleting...' : 'Confirm delete'}
               </button>
             </div>
-          </section>
+          </Dialog>
         )}
       </section>
     </>

@@ -13,6 +13,8 @@ import PageHeader from '../../components/ui/PageHeader'
 import TransactionForm from './TransactionForm'
 import TransactionEditDialog from './TransactionEditDialog'
 
+import Dialog from '../../components/ui/Dialog'
+
 type TransactionTypeFilter = 'all' | 'income' | 'expense' | 'transfer'
 
 type TransactionSortOrder = 'newest' | 'oldest'
@@ -38,6 +40,8 @@ function TransactionsPage({
   const [editTrigger, setEditTrigger] = useState<HTMLButtonElement | null>(null)
   const [deletingTransactionId, setDeletingTransactionId] = useState<string | null>(null)
   const [deleteError, setDeleteError] = useState<string | null>(null)
+  const [transactionToDelete, setTransactionToDelete] = useState<Transaction | null>(null)
+  const [deleteTrigger, setDeleteTrigger] = useState<HTMLButtonElement | null>(null)
   const [typeFilter, setTypeFilter] = useState<TransactionTypeFilter>('all')
   const [accountFilter, setAccountFilter] = useState('all')
   const [sortOrder, setSortOrder] = useState<TransactionSortOrder>('newest')
@@ -139,25 +143,22 @@ function TransactionsPage({
     return updatedTransaction
   }
 
-  async function handleDeleteTransaction(transaction: Transaction): Promise<void> {
-    const confirmed = window.confirm(
-      `Are you sure you want to delete "${transaction.description}"?`,
-    )
-
-    if (!confirmed) {
+  async function handleDeleteTransaction(): Promise<void> {
+    if (transactionToDelete === null || deletingTransactionId !== null) {
       return
     }
 
-    setDeletingTransactionId(transaction.id)
+    setDeletingTransactionId(transactionToDelete.id)
     setDeleteError(null)
 
     try {
-      await onDeleteTransaction(transaction.id)
+      await onDeleteTransaction(transactionToDelete.id)
 
-      // If this transaction was being edited, close the edit form.
-      if (editingTransaction?.id === transaction.id) {
+      if (editingTransaction?.id === transactionToDelete.id) {
         setEditingTransaction(null)
       }
+
+      setTransactionToDelete(null)
     } catch (error) {
       setDeleteError(error instanceof Error ? error.message : 'Failed to delete the transaction.')
     } finally {
@@ -194,11 +195,6 @@ function TransactionsPage({
           />
         }
       />
-      {deleteError !== null && (
-        <p role="alert" className="text-sm text-red-600">
-          {deleteError}
-        </p>
-      )}
 
       {isTransactionFormOpen && (
         <TransactionForm
@@ -221,6 +217,57 @@ function TransactionsPage({
           returnFocusTo={editTrigger}
           onClose={() => setEditingTransaction(null)}
         />
+      )}
+
+      {transactionToDelete !== null && (
+        <Dialog
+          titleId="delete-transaction-heading"
+          onClose={() => {
+            setDeleteError(null)
+            setTransactionToDelete(null)
+          }}
+          isBusy={deletingTransactionId === transactionToDelete.id}
+          returnFocusTo={deleteTrigger}
+          className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+        >
+          <h2 id="delete-transaction-heading" className="text-lg font-semibold text-slate-900">
+            Delete {transactionToDelete.description}?
+          </h2>
+
+          <p className="mt-2 text-sm text-slate-600">
+            This action cannot be undone. Are you sure you want to delete this transaction?
+          </p>
+
+          {deleteError !== null && (
+            <p role="alert" className="mt-3 text-sm text-red-600">
+              {deleteError}
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-wrap justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setDeleteError(null)
+                setTransactionToDelete(null)
+              }}
+              disabled={deletingTransactionId === transactionToDelete.id}
+              autoFocus
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleDeleteTransaction()}
+              disabled={deletingTransactionId === transactionToDelete.id}
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {deletingTransactionId === transactionToDelete.id ? 'Deleting...' : 'Confirm delete'}
+            </button>
+          </div>
+        </Dialog>
       )}
 
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
@@ -388,7 +435,11 @@ function TransactionsPage({
 
                       <button
                         type="button"
-                        onClick={() => handleDeleteTransaction(transaction)}
+                        onClick={(event) => {
+                          setDeleteError(null)
+                          setDeleteTrigger(event.currentTarget)
+                          setTransactionToDelete(transaction)
+                        }}
                         disabled={deletingTransactionId === transaction.id}
                         className="flex-1 rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
                       >

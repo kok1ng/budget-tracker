@@ -10,6 +10,7 @@ import PageHeader from '../../components/ui/PageHeader'
 import { AddMenuButton, AddMenuPanel } from '../../components/ui/AddMenu'
 import AccountForm from './AccountForm'
 import AccountEditDialog from './AccountEditDialog'
+import Dialog from '../../components/ui/Dialog'
 
 interface AccountsPageProps {
   accounts: Account[]
@@ -34,11 +35,14 @@ function AccountsPage({
   const [accountToDelete, setAccountToDelete] = useState<Account | null>(null)
   const [actionError, setActionError] = useState<string | null>(null)
   const [editTrigger, setEditTrigger] = useState<HTMLButtonElement | null>(null)
+  const [deleteTrigger, setDeleteTrigger] = useState<HTMLButtonElement | null>(null)
+  const [isDeleting, setIsDeleting] = useState(false)
 
   const [isAddMenuOpen, setIsAddMenuOpen] = useState(false)
   const [isAccountFormOpen, setIsAccountFormOpen] = useState(false)
 
   const addMenuId = useId()
+  const deleteAccountHeadingId = useId()
   const addButtonRef = useRef<HTMLButtonElement>(null)
 
   const handleCloseAddMenu = useCallback(() => {
@@ -48,7 +52,6 @@ function AccountsPage({
   const activeAccounts = accounts.filter((account) => account.archivedAt === null)
   const establishedCurrency = accounts[0]?.currency ?? null
   const archivedAccounts = accounts.filter((account) => account.archivedAt !== null)
-  const deletingArchivedAccount = accountToDelete !== null && accountToDelete.archivedAt !== null
 
   async function handleArchiveAccount(id: string) {
     setActionError(null)
@@ -79,11 +82,12 @@ function AccountsPage({
   }
 
   async function handleDeleteAccount() {
-    if (accountToDelete === null) {
+    if (accountToDelete === null || isDeleting) {
       return
     }
 
     setActionError(null)
+    setIsDeleting(true)
 
     try {
       await onDeleteAccount(accountToDelete.id)
@@ -94,6 +98,8 @@ function AccountsPage({
           ? error.message
           : 'An unexpected error occurred while deleting the account.',
       )
+    } finally {
+      setIsDeleting(false)
     }
   }
 
@@ -143,17 +149,16 @@ function AccountsPage({
         />
       )}
 
+      {actionError !== null && accountToDelete === null && (
+        <p
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+        >
+          {actionError}
+        </p>
+      )}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900">Active accounts</h2>
-        {actionError !== null && !deletingArchivedAccount && (
-          <p
-            role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-          >
-            {actionError}
-          </p>
-        )}
-
         {activeAccounts.length === 0 ? (
           <p className="py-8 text-center text-sm text-slate-500">No active accounts.</p>
         ) : (
@@ -208,8 +213,9 @@ function AccountsPage({
 
                     <button
                       type="button"
-                      onClick={() => {
+                      onClick={(event) => {
                         setActionError(null)
+                        setDeleteTrigger(event.currentTarget)
                         setAccountToDelete(account)
                       }}
                       className="rounded-lg border border-red-200 px-2 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 sm:px-3"
@@ -222,55 +228,10 @@ function AccountsPage({
             })}
           </ul>
         )}
-
-        {accountToDelete !== null && !deletingArchivedAccount && (
-          <section
-            aria-labelledby="delete-account-heading"
-            className="mt-6 rounded-xl border border-red-200 bg-red-50/50 p-5"
-          >
-            <h3 id="delete-account-heading" className="text-lg font-semibold text-slate-900">
-              Delete {accountToDelete.name}?
-            </h3>
-
-            <p className="mt-2 text-sm text-slate-600">
-              This action cannot be undone. Accounts with existing transactions cannot be deleted.
-            </p>
-
-            <div className="mt-5 flex flex-wrap justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setActionError(null)
-                  setAccountToDelete(null)
-                }}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleDeleteAccount()}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700"
-              >
-                Confirm delete
-              </button>
-            </div>
-          </section>
-        )}
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-900">Archived accounts</h2>
-        {actionError !== null && deletingArchivedAccount && (
-          <p
-            role="alert"
-            className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
-          >
-            {actionError}
-          </p>
-        )}
-
         {archivedAccounts.length === 0 ? (
           <p className="py-8 text-center text-sm text-slate-500">No archived accounts.</p>
         ) : (
@@ -318,43 +279,62 @@ function AccountsPage({
             })}
           </ul>
         )}
-
-        {accountToDelete !== null && deletingArchivedAccount && (
-          <section
-            aria-labelledby="delete-account-heading"
-            className="mt-6 rounded-xl border border-red-200 bg-red-50/50 p-5"
-          >
-            <h3 id="delete-account-heading" className="text-lg font-semibold text-slate-900">
-              Delete {accountToDelete.name}?
-            </h3>
-
-            <p className="mt-2 text-sm text-slate-600">
-              This action cannot be undone. Accounts with existing transactions cannot be deleted.
-            </p>
-
-            <div className="mt-5 flex flex-wrap justify-end gap-3">
-              <button
-                type="button"
-                onClick={() => {
-                  setActionError(null)
-                  setAccountToDelete(null)
-                }}
-                className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
-              >
-                Cancel
-              </button>
-
-              <button
-                type="button"
-                onClick={() => void handleDeleteAccount()}
-                className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700"
-              >
-                Confirm delete
-              </button>
-            </div>
-          </section>
-        )}
       </section>
+
+      {accountToDelete !== null && (
+        <Dialog
+          titleId={deleteAccountHeadingId}
+          onClose={() => {
+            setActionError(null)
+            setAccountToDelete(null)
+          }}
+          isBusy={isDeleting}
+          closeOnBackdropClick
+          returnFocusTo={deleteTrigger}
+          className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+        >
+          <h2 id={deleteAccountHeadingId} className="text-lg font-semibold text-slate-900">
+            Delete {accountToDelete.name}?
+          </h2>
+
+          <p className="mt-2 text-sm text-slate-600">
+            This action cannot be undone. Accounts with existing transactions cannot be deleted.
+          </p>
+
+          {actionError !== null && (
+            <p
+              role="alert"
+              className="mt-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-700"
+            >
+              {actionError}
+            </p>
+          )}
+
+          <div className="mt-5 flex flex-wrap justify-end gap-3">
+            <button
+              type="button"
+              onClick={() => {
+                setActionError(null)
+                setAccountToDelete(null)
+              }}
+              disabled={isDeleting}
+              autoFocus
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Cancel
+            </button>
+
+            <button
+              type="button"
+              onClick={() => void handleDeleteAccount()}
+              disabled={isDeleting}
+              className="rounded-lg bg-red-600 px-4 py-2 text-sm font-medium text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isDeleting ? 'Deleting...' : 'Confirm delete'}
+            </button>
+          </div>
+        </Dialog>
+      )}
 
       {selectedAccount !== null && (
         <AccountEditDialog

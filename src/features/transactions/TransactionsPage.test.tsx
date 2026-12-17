@@ -464,7 +464,6 @@ describe('TransactionsPage', () => {
 
   it('deletes a transaction after confirmation', async () => {
     const onDeleteTransaction = vi.fn().mockResolvedValue(undefined)
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(true)
 
     render(
       <TransactionsPage
@@ -479,19 +478,21 @@ describe('TransactionsPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
 
-    expect(confirmSpy).toHaveBeenCalledWith('Are you sure you want to delete "Groceries"?')
+    expect(screen.getByRole('heading', { name: 'Delete Groceries?' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
 
     await waitFor(() => {
       expect(onDeleteTransaction).toHaveBeenCalledWith('transaction-1')
     })
 
     expect(onDeleteTransaction).toHaveBeenCalledTimes(1)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
   it('does not delete a transaction when confirmation is cancelled', () => {
     const onDeleteTransaction = vi.fn()
-    const confirmSpy = vi.spyOn(window, 'confirm').mockReturnValue(false)
 
     render(
       <TransactionsPage
@@ -506,16 +507,18 @@ describe('TransactionsPage', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
 
-    expect(confirmSpy).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }))
+
     expect(onDeleteTransaction).not.toHaveBeenCalled()
     expect(screen.getByText('Groceries')).toBeInTheDocument()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
 
   it('displays an error and keeps the transaction visible when deletion fails', async () => {
     const onDeleteTransaction = vi.fn().mockRejectedValue(new Error('Insufficient balance'))
 
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
-
     render(
       <TransactionsPage
         transactions={[testExpense]}
@@ -528,10 +531,17 @@ describe('TransactionsPage', () => {
     )
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
 
-    expect(await screen.findByRole('alert')).toHaveTextContent('Insufficient balance')
+    await waitFor(() => {
+      expect(onDeleteTransaction).toHaveBeenCalledWith('transaction-1')
+    })
+
+    const dialog = screen.getByRole('dialog')
+
+    expect(dialog).toHaveTextContent('Insufficient balance')
+    expect(dialog).toBeInTheDocument()
     expect(screen.getByText('Groceries')).toBeInTheDocument()
-    expect(onDeleteTransaction).toHaveBeenCalledWith('transaction-1')
   })
 
   it('allows deleting transactions belonging to archived accounts', async () => {
@@ -541,8 +551,6 @@ describe('TransactionsPage', () => {
     }
 
     const onDeleteTransaction = vi.fn().mockResolvedValue(undefined)
-
-    vi.spyOn(window, 'confirm').mockReturnValue(true)
 
     render(
       <TransactionsPage
@@ -559,6 +567,7 @@ describe('TransactionsPage', () => {
     expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
 
     fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
 
     await waitFor(() => {
       expect(onDeleteTransaction).toHaveBeenCalledWith('transaction-1')

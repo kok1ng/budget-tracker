@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 
 import type { Category, CategoryType } from '../../domain/categories/category.types'
+
+import Dialog from '../../components/ui/Dialog'
 
 interface CategorySectionProps {
   type: CategoryType
@@ -18,13 +20,15 @@ function CategorySection({
   const [categoryToDelete, setCategoryToDelete] = useState<Category | null>(null)
   const [isDeleting, setIsDeleting] = useState(false)
   const [errorMessage, setErrorMessage] = useState<string | null>(null)
+  const deleteCategoryHeadingId = useId()
+  const [deleteTrigger, setDeleteTrigger] = useState<HTMLButtonElement | null>(null)
 
   const sectionCategories = categories.filter((category) => category.type === type)
 
   const title = type === 'income' ? 'Income categories' : 'Expense categories'
 
   async function handleDeleteCategory() {
-    if (categoryToDelete === null) {
+    if (categoryToDelete === null || isDeleting) {
       return
     }
 
@@ -65,7 +69,6 @@ function CategorySection({
                   type="button"
                   onClick={(event) => onEditCategory(category, event.currentTarget)}
                   disabled={isDeleting}
-                  //className="rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                   className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
                 >
                   Edit
@@ -73,8 +76,9 @@ function CategorySection({
 
                 <button
                   type="button"
-                  onClick={() => {
+                  onClick={(event) => {
                     setErrorMessage(null)
+                    setDeleteTrigger(event.currentTarget)
                     setCategoryToDelete(category)
                   }}
                   disabled={isDeleting}
@@ -90,13 +94,20 @@ function CategorySection({
       )}
 
       {categoryToDelete !== null && (
-        <section
-          aria-labelledby="delete-category-heading"
-          className="mt-6 rounded-xl border border-red-200 bg-red-50/50 p-5"
+        <Dialog
+          titleId={deleteCategoryHeadingId}
+          onClose={() => {
+            setErrorMessage(null)
+            setCategoryToDelete(null)
+          }}
+          isBusy={isDeleting}
+          closeOnBackdropClick
+          returnFocusTo={deleteTrigger}
+          className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
         >
-          <h3 id="delete-category-heading" className="text-lg font-semibold text-slate-900">
+          <h2 id={deleteCategoryHeadingId} className="text-lg font-semibold text-slate-900">
             Delete {categoryToDelete.name}?
-          </h3>
+          </h2>
 
           <p className="mt-2 text-sm text-slate-600">
             This action cannot be undone. Categories used by transactions cannot be deleted.
@@ -116,6 +127,7 @@ function CategorySection({
                 setCategoryToDelete(null)
               }}
               disabled={isDeleting}
+              autoFocus
               className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
             >
               Cancel
@@ -130,7 +142,7 @@ function CategorySection({
               {isDeleting ? 'Deleting...' : 'Confirm delete'}
             </button>
           </div>
-        </section>
+        </Dialog>
       )}
     </section>
   )
