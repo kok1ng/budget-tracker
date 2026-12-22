@@ -51,7 +51,7 @@ function renderAccountsPage(accounts: Account[] = [testAccount], transactions: T
 }
 
 function openEditDialog() {
-  fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+  fireEvent.click(screen.getByRole('button', { name: /^Edit/ }))
   return screen.getByRole('dialog')
 }
 
@@ -101,7 +101,7 @@ describe('AccountsPage', () => {
   it('shows the edit button only for active accounts', () => {
     renderAccountsPage([testAccount, archivedAccount])
 
-    expect(screen.getAllByRole('button', { name: 'Edit' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: /^Edit/ })).toHaveLength(1)
   })
 
   it('opens the edit dialog for the selected account', () => {
@@ -179,7 +179,7 @@ describe('AccountsPage', () => {
   it('disables archiving when an account has a remaining balance', () => {
     renderAccountsPage()
 
-    expect(screen.getByRole('button', { name: 'Archive' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Archive/ })).toBeDisabled()
   })
 
   it('archives an account when its balance is zero', async () => {
@@ -205,7 +205,7 @@ describe('AccountsPage', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Archive' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Archive/ }))
 
     await waitFor(() => {
       expect(onArchiveAccount).toHaveBeenCalledWith('account-1')
@@ -216,9 +216,9 @@ describe('AccountsPage', () => {
     renderAccountsPage([archivedAccount])
 
     expect(screen.getByRole('button', { name: 'Restore' })).toBeInTheDocument()
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Archive' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: /^Delete/ })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Edit/ })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /^Archive/ })).not.toBeInTheDocument()
   })
 
   it('restores an archived account', async () => {
@@ -267,7 +267,7 @@ describe('AccountsPage', () => {
   it('opens delete confirmation when Delete is clicked', () => {
     renderAccountsPage()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Delete/ }))
 
     expect(screen.getByRole('heading', { name: 'Delete Main account?' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Confirm delete' })).toBeInTheDocument()
@@ -286,7 +286,7 @@ describe('AccountsPage', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Delete/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Account has transactions.')
@@ -312,7 +312,7 @@ describe('AccountsPage', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Delete/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
 
     await waitFor(() => {
@@ -335,7 +335,7 @@ describe('AccountsPage', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Delete/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
 
     expect(await screen.findByRole('alert')).toHaveTextContent('Account has transactions.')
@@ -422,5 +422,14 @@ describe('AccountsPage', () => {
         openingBalanceMinor: 50000,
       })
     })
+  })
+
+  it('provides descriptive accessible names for account action buttons', () => {
+    renderAccountsPage([testAccount, archivedAccount])
+
+    expect(screen.getByRole('button', { name: 'Edit Main account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Archive Main account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete Main account' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete Archived account' })).toBeInTheDocument()
   })
 })

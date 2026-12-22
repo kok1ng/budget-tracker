@@ -67,6 +67,7 @@ function CategorySection({
               <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:shrink-0">
                 <button
                   type="button"
+                  aria-label={`Edit ${category.name}`}
                   onClick={(event) => onEditCategory(category, event.currentTarget)}
                   disabled={isDeleting}
                   className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
@@ -76,6 +77,7 @@ function CategorySection({
 
                 <button
                   type="button"
+                  aria-label={`Delete ${category.name}`}
                   onClick={(event) => {
                     setErrorMessage(null)
                     setDeleteTrigger(event.currentTarget)

@@ -152,7 +152,7 @@ describe('CategoriesPage', () => {
       name: 'Expense categories',
     }).parentElement!
 
-    fireEvent.click(within(expenseSection).getByRole('button', { name: 'Edit' }))
+    fireEvent.click(within(expenseSection).getByRole('button', { name: 'Edit Groceries' }))
 
     const dialog = within(screen.getByRole('dialog'))
 
@@ -167,7 +167,7 @@ describe('CategoriesPage', () => {
       name: 'Expense categories',
     }).parentElement!
 
-    fireEvent.click(within(expenseSection).getByRole('button', { name: 'Edit' }))
+    fireEvent.click(within(expenseSection).getByRole('button', { name: 'Edit Groceries' }))
 
     const dialog = within(screen.getByRole('dialog'))
 
@@ -201,7 +201,7 @@ describe('CategoriesPage', () => {
       name: 'Expense categories',
     }).parentElement!
 
-    fireEvent.click(within(expenseSection).getByRole('button', { name: 'Edit' }))
+    fireEvent.click(within(expenseSection).getByRole('button', { name: 'Edit Groceries' }))
 
     const dialog = within(screen.getByRole('dialog'))
 
@@ -227,7 +227,7 @@ describe('CategoriesPage', () => {
 
     expect(expenseSection).not.toBeNull()
 
-    fireEvent.click(within(expenseSection!).getByRole('button', { name: 'Delete' }))
+    fireEvent.click(within(expenseSection!).getByRole('button', { name: 'Delete Groceries' }))
 
     expect(screen.getByRole('heading', { name: 'Delete Groceries?' })).toBeInTheDocument()
 
@@ -243,7 +243,7 @@ describe('CategoriesPage', () => {
 
     expect(expenseSection).not.toBeNull()
 
-    fireEvent.click(within(expenseSection!).getByRole('button', { name: 'Delete' }))
+    fireEvent.click(within(expenseSection!).getByRole('button', { name: 'Delete Groceries' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
 
@@ -274,7 +274,7 @@ describe('CategoriesPage', () => {
 
     expect(expenseSection).not.toBeNull()
 
-    fireEvent.click(within(expenseSection!).getByRole('button', { name: 'Delete' }))
+    fireEvent.click(within(expenseSection!).getByRole('button', { name: 'Delete Groceries' }))
 
     fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
 
@@ -283,5 +283,14 @@ describe('CategoriesPage', () => {
     )
 
     expect(screen.getByRole('heading', { name: 'Delete Groceries?' })).toBeInTheDocument()
+  })
+
+  it('provides descriptive accessible names for category action buttons', () => {
+    renderCategoriesPage()
+
+    expect(screen.getByRole('button', { name: 'Edit Salary' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete Salary' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Edit Groceries' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete Groceries' })).toBeInTheDocument()
   })
 })

@@ -277,7 +277,7 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Edit/ }))
 
     const dialog = screen.getByRole('dialog')
 
@@ -332,7 +332,7 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Edit/ }))
 
     const dialog = screen.getByRole('dialog')
 
@@ -383,7 +383,7 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Edit/ }))
 
     const dialog = screen.getByRole('dialog')
 
@@ -432,7 +432,7 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Edit/ }))
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
 
@@ -459,7 +459,7 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Edit' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Edit/ })).toBeDisabled()
   })
 
   it('deletes a transaction after confirmation', async () => {
@@ -476,7 +476,7 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Delete/ }))
 
     expect(screen.getByRole('heading', { name: 'Delete Groceries?' })).toBeInTheDocument()
 
@@ -505,7 +505,7 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Delete/ }))
 
     expect(screen.getByRole('dialog')).toBeInTheDocument()
 
@@ -530,7 +530,7 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Delete/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
 
     await waitFor(() => {
@@ -563,10 +563,10 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Edit' })).toBeDisabled()
-    expect(screen.getByRole('button', { name: 'Delete' })).toBeEnabled()
+    expect(screen.getByRole('button', { name: /^Edit/ })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Delete/ })).toBeEnabled()
 
-    fireEvent.click(screen.getByRole('button', { name: 'Delete' }))
+    fireEvent.click(screen.getByRole('button', { name: /^Delete/ }))
     fireEvent.click(screen.getByRole('button', { name: 'Confirm delete' }))
 
     await waitFor(() => {
@@ -943,7 +943,7 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    expect(screen.getByRole('button', { name: 'Edit' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: /^Edit/ })).toBeDisabled()
   })
 
   it('allows editing transfers when both accounts are active', () => {
@@ -958,7 +958,7 @@ describe('TransactionsPage', () => {
       />,
     )
 
-    const editButton = screen.getByRole('button', { name: 'Edit' })
+    const editButton = screen.getByRole('button', { name: /^Edit/ })
 
     expect(editButton).toBeEnabled()
 
@@ -1124,6 +1124,22 @@ describe('TransactionsPage', () => {
     expect(screen.getByText('Page 1 of 1')).toBeInTheDocument()
     expect(screen.getAllByRole('listitem')).toHaveLength(5)
     expect(screen.getByText('Transaction 1')).toBeInTheDocument()
+  })
+
+  it('provides descriptive accessible names for transaction action buttons', () => {
+    render(
+      <TransactionsPage
+        transactions={[testExpense]}
+        accounts={[testAccount]}
+        categories={[]}
+        onCreateTransaction={vi.fn()}
+        onUpdateTransaction={vi.fn()}
+        onDeleteTransaction={vi.fn()}
+      />,
+    )
+
+    expect(screen.getByRole('button', { name: 'Edit Groceries' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Delete Groceries' })).toBeInTheDocument()
   })
 
   it('sorts transactions on the same date by creation time, newest first', () => {

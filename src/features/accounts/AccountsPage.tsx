@@ -188,6 +188,7 @@ function AccountsPage({
                   <div className="grid w-full grid-cols-3 gap-2 sm:w-auto sm:shrink-0">
                     <button
                       type="button"
+                      aria-label={`Edit ${account.name}`}
                       onClick={(event) => {
                         setEditTrigger(event.currentTarget)
                         setSelectedAccount(account)
@@ -199,6 +200,7 @@ function AccountsPage({
 
                     <button
                       type="button"
+                      aria-label={`Archive ${account.name}`}
                       onClick={() => void handleArchiveAccount(account.id)}
                       disabled={!canArchive}
                       title={
@@ -213,6 +215,7 @@ function AccountsPage({
 
                     <button
                       type="button"
+                      aria-label={`Delete ${account.name}`}
                       onClick={(event) => {
                         setActionError(null)
                         setDeleteTrigger(event.currentTarget)
@@ -265,8 +268,10 @@ function AccountsPage({
 
                     <button
                       type="button"
-                      onClick={() => {
+                      aria-label={`Delete ${account.name}`}
+                      onClick={(event) => {
                         setActionError(null)
+                        setDeleteTrigger(event.currentTarget)
                         setAccountToDelete(account)
                       }}
                       className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50"

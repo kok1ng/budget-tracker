@@ -418,6 +418,7 @@ function TransactionsPage({
 
                       <button
                         type="button"
+                        aria-label={`Edit ${transaction.description}`}
                         onClick={(event) => {
                           setEditTrigger(event.currentTarget)
                           setEditingTransaction(transaction)
@@ -435,6 +436,7 @@ function TransactionsPage({
 
                       <button
                         type="button"
+                        aria-label={`Delete ${transaction.description}`}
                         onClick={(event) => {
                           setDeleteError(null)
                           setDeleteTrigger(event.currentTarget)
