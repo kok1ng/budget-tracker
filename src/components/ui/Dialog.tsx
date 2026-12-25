@@ -18,7 +18,7 @@ function Dialog({
   closeOnBackdropClick = false,
   returnFocusTo,
   className = '',
-  backdropClassName = 'backdrop:bg-slate-900/50',
+  backdropClassName = 'backdrop:bg-slate-900/50 dark:backdrop:bg-black/70',
   children,
 }: DialogProps) {
   const dialogRef = useRef<HTMLDialogElement>(null)

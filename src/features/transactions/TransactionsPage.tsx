@@ -228,13 +228,16 @@ function TransactionsPage({
           }}
           isBusy={deletingTransactionId === transactionToDelete.id}
           returnFocusTo={deleteTrigger}
-          className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+          className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl dark:bg-slate-900"
         >
-          <h2 id="delete-transaction-heading" className="text-lg font-semibold text-slate-900">
+          <h2
+            id="delete-transaction-heading"
+            className="text-lg font-semibold text-slate-900 dark:text-slate-100"
+          >
             Delete {transactionToDelete.description}?
           </h2>
 
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
             This action cannot be undone. Are you sure you want to delete this transaction?
           </p>
 
@@ -253,7 +256,7 @@ function TransactionsPage({
               }}
               disabled={deletingTransactionId === transactionToDelete.id}
               autoFocus
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Cancel
             </button>
@@ -270,12 +273,12 @@ function TransactionsPage({
         </Dialog>
       )}
 
-      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
           <div>
             <label
               htmlFor="transaction-type-filter"
-              className="mb-1 block text-sm font-medium text-slate-700"
+              className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
             >
               Transaction type
             </label>
@@ -299,7 +302,7 @@ function TransactionsPage({
           <div>
             <label
               htmlFor="transaction-account-filter"
-              className="mb-1 block text-sm font-medium text-slate-700"
+              className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
             >
               Account
             </label>
@@ -327,7 +330,7 @@ function TransactionsPage({
           <div>
             <label
               htmlFor="transaction-sort-order"
-              className="mb-1 block text-sm font-medium text-slate-700"
+              className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
             >
               Sort by date
             </label>
@@ -349,16 +352,18 @@ function TransactionsPage({
 
         {transactions.length === 0 ? (
           <div className="py-10 text-center">
-            <p className="text-sm text-slate-500">No transactions yet.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">No transactions yet.</p>
             <p className="mt-1 text-sm text-slate-400">Your transactions will appear here.</p>
           </div>
         ) : filteredTransactions.length === 0 ? (
           <div className="py-10 text-center">
-            <p className="text-sm text-slate-500">No transactions match your filters.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              No transactions match your filters.
+            </p>
           </div>
         ) : (
           <>
-            <ul className="divide-y divide-slate-100">
+            <ul className="divide-y divide-slate-100 dark:divide-slate-800">
               {paginatedTransactions.map((transaction) => {
                 const account = accounts.find((item) => item.id === transaction.accountId)
 
@@ -382,8 +387,10 @@ function TransactionsPage({
                     className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0">
-                      <p className="break-words font-medium">{transaction.description}</p>
-                      <p className="break-words text-sm text-slate-500">
+                      <p className="break-words font-medium text-slate-900 dark:text-slate-100">
+                        {transaction.description}
+                      </p>
+                      <p className="break-words text-sm text-slate-500 dark:text-slate-400">
                         {transaction.type === 'transfer' ? (
                           <>
                             {account?.name ?? 'Unknown account'} →{' '}
@@ -405,7 +412,7 @@ function TransactionsPage({
                             ? 'text-green-600'
                             : transaction.type === 'expense'
                               ? 'text-red-600'
-                              : 'text-slate-700'
+                              : 'text-slate-700 dark:text-slate-300'
                         }`}
                       >
                         {transaction.type === 'income'
@@ -429,7 +436,7 @@ function TransactionsPage({
                           account.archivedAt !== null ||
                           isDestinationAccountUnavailable
                         }
-                        className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                        className="flex-1 rounded-lg border border-slate-300 px-3 py-1.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800 sm:flex-none"
                       >
                         Edit
                       </button>
@@ -443,7 +450,7 @@ function TransactionsPage({
                           setTransactionToDelete(transaction)
                         }}
                         disabled={deletingTransactionId === transaction.id}
-                        className="flex-1 rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 sm:flex-none"
+                        className="flex-1 rounded-lg border border-red-300 px-3 py-1.5 text-sm font-medium text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950 sm:flex-none"
                       >
                         {deletingTransactionId === transaction.id ? 'Deleting...' : 'Delete'}
                       </button>
@@ -453,8 +460,8 @@ function TransactionsPage({
               })}
             </ul>
 
-            <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600">
+            <div className="mt-6 flex flex-col gap-4 border-t border-slate-200 pt-4 dark:border-slate-800 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
                 <label htmlFor="transaction-page-size">Rows per page</label>
 
                 <select
@@ -464,7 +471,7 @@ function TransactionsPage({
                     setPageSize(Number(event.target.value))
                     setCurrentPage(1)
                   }}
-                  className="rounded-lg border border-slate-300 px-2 py-1.5"
+                  className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-slate-900 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                 >
                   <option value={10}>10</option>
                   <option value={20}>20</option>
@@ -482,12 +489,12 @@ function TransactionsPage({
                   type="button"
                   onClick={() => setCurrentPage(effectivePage - 1)}
                   disabled={effectivePage <= 1}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Previous
                 </button>
 
-                <span className="whitespace-nowrap text-sm text-slate-600">
+                <span className="whitespace-nowrap text-sm text-slate-600 dark:text-slate-300">
                   Page {effectivePage} of {totalPages}
                 </span>
 
@@ -495,7 +502,7 @@ function TransactionsPage({
                   type="button"
                   onClick={() => setCurrentPage(effectivePage + 1)}
                   disabled={effectivePage >= totalPages}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Next
                 </button>

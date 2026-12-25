@@ -50,19 +50,23 @@ function CategorySection({
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">{title}</h2>
 
       {sectionCategories.length === 0 ? (
-        <p className="py-8 text-center text-sm text-slate-500">No {type} categories yet.</p>
+        <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+          No {type} categories yet.
+        </p>
       ) : (
-        <ul className="mt-6 divide-y divide-slate-100">
+        <ul className="mt-6 divide-y divide-slate-100 dark:divide-slate-800">
           {sectionCategories.map((category) => (
             <li
               key={category.id}
               className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
             >
-              <p className="min-w-0 break-words font-medium text-slate-900">{category.name}</p>
+              <p className="min-w-0 break-words font-medium text-slate-900 dark:text-slate-100">
+                {category.name}
+              </p>
 
               <div className="grid w-full grid-cols-2 gap-2 sm:w-auto sm:shrink-0">
                 <button
@@ -70,7 +74,7 @@ function CategorySection({
                   aria-label={`Edit ${category.name}`}
                   onClick={(event) => onEditCategory(category, event.currentTarget)}
                   disabled={isDeleting}
-                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                 >
                   Edit
                 </button>
@@ -85,7 +89,7 @@ function CategorySection({
                   }}
                   disabled={isDeleting}
                   //className="rounded-lg border border-red-200 px-3 py-1.5 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
-                  className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950"
                 >
                   Delete
                 </button>
@@ -105,13 +109,16 @@ function CategorySection({
           isBusy={isDeleting}
           closeOnBackdropClick
           returnFocusTo={deleteTrigger}
-          className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+          className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl dark:bg-slate-900"
         >
-          <h2 id={deleteCategoryHeadingId} className="text-lg font-semibold text-slate-900">
+          <h2
+            id={deleteCategoryHeadingId}
+            className="text-lg font-semibold text-slate-900 dark:text-slate-100"
+          >
             Delete {categoryToDelete.name}?
           </h2>
 
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
             This action cannot be undone. Categories used by transactions cannot be deleted.
           </p>
 
@@ -130,7 +137,7 @@ function CategorySection({
               }}
               disabled={isDeleting}
               autoFocus
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Cancel
             </button>

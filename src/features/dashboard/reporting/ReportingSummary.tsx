@@ -33,7 +33,7 @@ function ComparisonDetails({
       : `${comparison.percentageChange > 0 ? '+' : ''}${comparison.percentageChange.toFixed(1)}%`
 
   return (
-    <div className="mt-3 border-t border-slate-100 pt-3 text-sm text-slate-500">
+    <div className="mt-3 border-t border-slate-100 pt-3 text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
       <p>Previous month: {formatAmount(comparison.previousMinor, currency)}</p>
       <p>Difference: {formatDifference(comparison.differenceMinor, currency)}</p>
       <p>Change: {percentage}</p>
@@ -67,9 +67,9 @@ export function ReportingSummary({ report, currency }: ReportingSummaryProps) {
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {metrics.map((metric) => (
           <Card key={metric.title}>
-            <p className="text-sm font-medium text-slate-500">{metric.title}</p>
+            <p className="text-sm font-medium text-slate-500 dark:text-slate-400">{metric.title}</p>
 
-            <p className="mt-2 text-2xl font-semibold text-slate-900">
+            <p className="mt-2 text-2xl font-semibold text-slate-900 dark:text-slate-100">
               {formatAmount(metric.amount, currency)}
             </p>
 

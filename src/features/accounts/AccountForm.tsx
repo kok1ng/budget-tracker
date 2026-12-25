@@ -72,15 +72,17 @@ function AccountForm({ establishedCurrency, onCreateAccount, onSuccess }: Accoun
   }
 
   const inputClassName =
-    'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus-visible:border-slate-500 focus-visible:ring-2 focus-visible:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100'
-
+    'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus-visible:border-slate-500 focus-visible:ring-2 focus-visible:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-700 dark:disabled:bg-slate-800 dark:disabled:text-slate-100'
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-slate-900">Add account</h2>
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Add account</h2>
 
       <form className="mt-6 space-y-5" onSubmit={handleSubmit}>
         <div>
-          <label htmlFor="account-name" className="block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="account-name"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+          >
             Account name
           </label>
           <input
@@ -96,7 +98,10 @@ function AccountForm({ establishedCurrency, onCreateAccount, onSuccess }: Accoun
         </div>
 
         <div>
-          <label htmlFor="account-type" className="block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="account-type"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+          >
             Account type
           </label>
           <select
@@ -115,7 +120,10 @@ function AccountForm({ establishedCurrency, onCreateAccount, onSuccess }: Accoun
         </div>
 
         <div>
-          <label htmlFor="account-currency" className="block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="account-currency"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-200"
+          >
             Currency
           </label>
           <select
@@ -133,7 +141,7 @@ function AccountForm({ establishedCurrency, onCreateAccount, onSuccess }: Accoun
         <div>
           <label
             htmlFor="account-opening-balance"
-            className="block text-sm font-medium text-slate-700"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-200"
           >
             Opening balance
           </label>
@@ -149,7 +157,7 @@ function AccountForm({ establishedCurrency, onCreateAccount, onSuccess }: Accoun
             required
             disabled={isSaving}
           />
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Use a period as the decimal separator. Zero is allowed.
           </p>
         </div>
@@ -169,7 +177,7 @@ function AccountForm({ establishedCurrency, onCreateAccount, onSuccess }: Accoun
         <button
           type="submit"
           disabled={isSaving}
-          className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+          className="rounded-lg border border-slate-900 bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 dark:border-slate-700 dark:bg-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
           {isSaving ? 'Saving...' : 'Add account'}
         </button>

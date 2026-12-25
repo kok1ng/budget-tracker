@@ -83,14 +83,16 @@ function DashboardPage({ accounts, transactions, categories, onPageChange }: Das
       {accounts.length === 0 && (
         <Card>
           <div className="py-4 text-center">
-            <h2 className="text-lg font-semibold text-slate-900">No accounts yet</h2>
-            <p className="mt-2 text-sm text-slate-500">
+            <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+              No accounts yet
+            </h2>
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
               Create your first account to start tracking your finances.
             </p>
             <button
               type="button"
               onClick={() => onPageChange('accounts')}
-              className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700"
+              className="mt-4 rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600"
             >
               Manage accounts
             </button>
@@ -135,7 +137,7 @@ function DashboardPage({ accounts, transactions, categories, onPageChange }: Das
             <button
               type="button"
               onClick={() => onPageChange('transactions')}
-              className="text-sm font-medium text-slate-600 transition hover:text-slate-900"
+              className="text-sm font-medium text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
             >
               View all
             </button>
@@ -143,13 +145,13 @@ function DashboardPage({ accounts, transactions, categories, onPageChange }: Das
 
           {dashboardData.recentTransactions.length === 0 ? (
             <div className="py-10 text-center">
-              <p className="text-sm text-slate-500">No transactions yet.</p>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="text-sm text-slate-500 dark:text-slate-400">No transactions yet.</p>
+              <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                 Your recent transactions will appear here.
               </p>
             </div>
           ) : (
-            <ul className="mt-5 divide-y divide-slate-100">
+            <ul className="mt-5 divide-y divide-slate-100 dark:divide-slate-800">
               {dashboardData.recentTransactions.map((transaction) => {
                 const account = accounts.find((item) => item.id === transaction.accountId)
 
@@ -171,7 +173,7 @@ function DashboardPage({ accounts, transactions, categories, onPageChange }: Das
                     ? 'text-green-600'
                     : transaction.type === 'expense'
                       ? 'text-red-600'
-                      : 'text-slate-700'
+                      : 'text-slate-700 dark:text-slate-300'
 
                 return (
                   <li
@@ -179,11 +181,11 @@ function DashboardPage({ accounts, transactions, categories, onPageChange }: Das
                     className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
                   >
                     <div className="min-w-0">
-                      <p className="truncate font-medium text-slate-900">
+                      <p className="truncate font-medium text-slate-900 dark:text-slate-100">
                         {transaction.description}
                       </p>
 
-                      <p className="mt-1 text-sm text-slate-500">
+                      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
                         {transaction.type === 'transfer' ? (
                           <>
                             {account?.name ?? 'Unknown account'} →{' '}
@@ -219,7 +221,7 @@ function DashboardPage({ accounts, transactions, categories, onPageChange }: Das
             <button
               type="button"
               onClick={() => onPageChange('accounts')}
-              className="text-sm font-medium text-slate-600 transition hover:text-slate-900"
+              className="text-sm font-medium text-slate-600 transition hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
             >
               Manage accounts
             </button>
@@ -227,20 +229,20 @@ function DashboardPage({ accounts, transactions, categories, onPageChange }: Das
 
           {dashboardData.accountBalances.length === 0 ? (
             <div className="py-8 text-center">
-              <p className="text-sm text-slate-500">No active accounts.</p>
-              <p className="mt-1 text-sm text-slate-400">
+              <p className="text-sm text-slate-500 dark:text-slate-400">No active accounts.</p>
+              <p className="mt-1 text-sm text-slate-400 dark:text-slate-500">
                 Archived accounts are not included in your current balance.
               </p>
             </div>
           ) : (
-            <ul className="mt-5 divide-y divide-slate-100">
+            <ul className="mt-5 divide-y divide-slate-100 dark:divide-slate-800">
               {dashboardData.accountBalances.map(({ account, balanceMinor }) => (
                 <li
                   key={account.id}
                   className="flex items-center justify-between gap-4 py-4 first:pt-0 last:pb-0"
                 >
-                  <p className="font-medium text-slate-900">{account.name}</p>
-                  <p className="shrink-0 font-semibold text-slate-700">
+                  <p className="font-medium text-slate-900 dark:text-slate-100">{account.name}</p>
+                  <p className="shrink-0 font-semibold text-slate-700 dark:text-slate-200">
                     {formatDashboardAmount(balanceMinor)}
                   </p>
                 </li>

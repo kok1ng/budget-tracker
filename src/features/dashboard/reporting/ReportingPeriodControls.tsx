@@ -174,7 +174,7 @@ export function ReportingPeriodControls({
             onClick={handlePreviousMonth}
             disabled={!canNavigateMonths || !previousPeriod}
             aria-label="Previous month"
-            className="rounded border px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded border border-slate-300 px-3 py-2 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             Previous
           </button>
@@ -188,7 +188,7 @@ export function ReportingPeriodControls({
             onClick={handleNextMonth}
             disabled={!canGoNext}
             aria-label="Next month"
-            className="rounded border px-3 py-2 disabled:cursor-not-allowed disabled:opacity-50"
+            className="rounded border border-slate-300 px-3 py-2 text-slate-700 transition hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             Next
           </button>
@@ -197,7 +197,7 @@ export function ReportingPeriodControls({
             <button
               type="button"
               onClick={handleReturnToCurrentMonth}
-              className="text-sm underline"
+              className="text-sm text-slate-600 underline hover:text-slate-900 dark:text-slate-300 dark:hover:text-white"
             >
               Return to current month
             </button>
@@ -205,11 +205,16 @@ export function ReportingPeriodControls({
         </div>
 
         <div className="w-full sm:w-auto">
-          <span className="mb-2 block text-sm font-medium">Custom range:</span>
+          <span className="mb-2 block text-sm font-medium text-slate-700 dark:text-slate-200">
+            Custom range:
+          </span>
 
           <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-3">
             <div className="min-w-0">
-              <label htmlFor="reporting-start-date" className="mb-1 block text-xs font-medium">
+              <label
+                htmlFor="reporting-start-date"
+                className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300"
+              >
                 Start date
               </label>
               <input
@@ -218,12 +223,15 @@ export function ReportingPeriodControls({
                 value={startDate}
                 max={today}
                 onChange={(event) => handleStartDateChange(event.target.value)}
-                className="w-full min-w-0 rounded border px-2 py-2 text-sm"
+                className="w-full min-w-0 rounded border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               />
             </div>
 
             <div className="min-w-0">
-              <label htmlFor="reporting-end-date" className="mb-1 block text-xs font-medium">
+              <label
+                htmlFor="reporting-end-date"
+                className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-300"
+              >
                 End date
               </label>
               <input
@@ -233,7 +241,7 @@ export function ReportingPeriodControls({
                 min={startDate || undefined}
                 max={today}
                 onChange={(event) => handleEndDateChange(event.target.value)}
-                className="w-full min-w-0 rounded border px-2 py-2 text-sm"
+                className="w-full min-w-0 rounded border border-slate-300 bg-white px-2 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
               />
             </div>
           </div>

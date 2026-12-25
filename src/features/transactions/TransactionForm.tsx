@@ -87,14 +87,14 @@ function TransactionForm(props: TransactionFormProps) {
 
   if (activeAccounts.length === 0) {
     return (
-      <section className="rounded-2xl border border-slate-200 bg-white p-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <h2
           id={props.mode === 'edit' ? 'edit-transaction-title' : undefined}
-          className="text-lg font-semibold text-slate-900"
+          className="text-lg font-semibold text-slate-900 dark:text-slate-100"
         >
           No active accounts
         </h2>
-        <p className="mt-2 text-sm text-slate-500">
+        <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
           You need an active account before you can create a transaction. Visit the Accounts page to
           create one.
         </p>
@@ -187,17 +187,18 @@ function TransactionForm(props: TransactionFormProps) {
   }
 
   const inputClassName =
-    'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus-visible:border-slate-500 focus-visible:ring-2 focus-visible:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100'
-
+    'mt-1 block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 shadow-sm outline-none focus-visible:border-slate-500 focus-visible:ring-2 focus-visible:ring-slate-200 disabled:cursor-not-allowed disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-700 dark:disabled:bg-slate-800 dark:disabled:text-slate-100'
   return (
     <section
       className={
-        props.mode === 'create' ? 'rounded-2xl border border-slate-200 bg-white p-6 shadow-sm' : ''
+        props.mode === 'create'
+          ? 'rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900 shadow-sm'
+          : ''
       }
     >
       <h2
         id={props.mode === 'edit' ? 'edit-transaction-title' : undefined}
-        className="text-lg font-semibold text-slate-900"
+        className="text-lg font-semibold text-slate-900 dark:text-slate-100"
       >
         {props.mode === 'create' ? 'Add transaction' : 'Edit transaction'}
       </h2>
@@ -206,7 +207,7 @@ function TransactionForm(props: TransactionFormProps) {
         <div>
           <label
             htmlFor={`${fieldIdPrefix}-type`}
-            className="block text-sm font-medium text-slate-700"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Transaction type
           </label>
@@ -233,7 +234,7 @@ function TransactionForm(props: TransactionFormProps) {
         <div>
           <label
             htmlFor={`${fieldIdPrefix}-amount`}
-            className="block text-sm font-medium text-slate-700"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Amount
           </label>
@@ -256,7 +257,7 @@ function TransactionForm(props: TransactionFormProps) {
         <div>
           <label
             htmlFor={`${fieldIdPrefix}-description`}
-            className="block text-sm font-medium text-slate-700"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Description
           </label>
@@ -276,7 +277,7 @@ function TransactionForm(props: TransactionFormProps) {
           <div>
             <label
               htmlFor={`${fieldIdPrefix}-category`}
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
             >
               Category (optional)
             </label>
@@ -308,7 +309,7 @@ function TransactionForm(props: TransactionFormProps) {
         <div>
           <label
             htmlFor={`${fieldIdPrefix}-account`}
-            className="block text-sm font-medium text-slate-700"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             {type === 'transfer' ? 'From account' : 'Account'}
           </label>
@@ -341,7 +342,7 @@ function TransactionForm(props: TransactionFormProps) {
           <div>
             <label
               htmlFor={`${fieldIdPrefix}-destination-account`}
-              className="block text-sm font-medium text-slate-700"
+              className="block text-sm font-medium text-slate-700 dark:text-slate-300"
             >
               To account
             </label>
@@ -366,7 +367,7 @@ function TransactionForm(props: TransactionFormProps) {
         <div>
           <label
             htmlFor={`${fieldIdPrefix}-date`}
-            className="block text-sm font-medium text-slate-700"
+            className="block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Date
           </label>
@@ -399,7 +400,7 @@ function TransactionForm(props: TransactionFormProps) {
               type="button"
               onClick={props.onCancelEdit}
               disabled={isSaving}
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Cancel
             </button>
@@ -408,7 +409,7 @@ function TransactionForm(props: TransactionFormProps) {
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-lg border border-slate-900 bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-60 dark:border-slate-700 dark:bg-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-600"
           >
             {isSaving ? 'Saving...' : props.mode === 'create' ? 'Add transaction' : 'Save changes'}
           </button>

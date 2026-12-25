@@ -66,13 +66,16 @@ function BudgetEditDialog({
       closeOnBackdropClick
       backdropClassName="backdrop:bg-black/40"
       returnFocusTo={returnFocusTo}
-      className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl"
+      className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900"
     >
-      <h2 id="budget-edit-title" className="text-lg font-semibold text-slate-900">
+      <h2
+        id="budget-edit-title"
+        className="text-lg font-semibold text-slate-900 dark:text-slate-100"
+      >
         Edit budget
       </h2>
 
-      <p className="mt-1 text-sm text-slate-500">
+      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
         {category?.name ?? 'Unknown category'} · {period}
       </p>
 
@@ -80,7 +83,7 @@ function BudgetEditDialog({
         <div>
           <label
             htmlFor="budget-edit-amount"
-            className="mb-1 block text-sm font-medium text-slate-700"
+            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Monthly limit {currency !== null ? `(${currency})` : ''}
           </label>
@@ -93,7 +96,7 @@ function BudgetEditDialog({
             onChange={(event) => setAmount(event.target.value)}
             disabled={isSaving}
             required
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:border-slate-500 focus-visible:ring-2 focus-visible:ring-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-700"
           />
         </div>
 
@@ -108,14 +111,14 @@ function BudgetEditDialog({
             type="button"
             onClick={onClose}
             disabled={isSaving}
-            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 disabled:opacity-50"
+            className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             Cancel
           </button>
           <button
             type="submit"
             disabled={isSaving}
-            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+            className="rounded-lg border border-slate-700 bg-slate-700 px-4 py-2 text-sm font-medium text-white hover:bg-slate-600 disabled:opacity-50"
           >
             {isSaving ? 'Saving...' : 'Save changes'}
           </button>

@@ -9,11 +9,24 @@ import SettingsPage from '../features/settings/SettingsPage'
 import AccountsPage from '../features/accounts/AccountsPage'
 
 import { useFinancialData } from '../hooks/useFinancialData'
+import { usePreferences } from '../hooks/usePreferences'
+import { useTheme } from '../hooks/useTheme'
 
 import type { Page } from './types'
 
 function App() {
   const [activePage, setActivePage] = useState<Page>('dashboard')
+  const {
+    preferences,
+    isLoading: preferencesLoading,
+    warning: preferencesWarning,
+    saveThemePreference,
+  } = usePreferences()
+
+  useTheme({
+    theme: preferences.theme,
+    isLoading: preferencesLoading,
+  })
 
   const {
     accounts,
@@ -94,7 +107,14 @@ function App() {
           />
         )
       case 'settings':
-        return <SettingsPage />
+        return (
+          <SettingsPage
+            preferences={preferences}
+            currency={accounts[0]?.currency ?? null}
+            warning={preferencesWarning}
+            onThemeChange={saveThemePreference}
+          />
+        )
     }
   }
 

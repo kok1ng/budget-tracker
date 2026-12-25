@@ -15,7 +15,7 @@ function StatCard({
   variant = 'default',
   size = 'default',
 }: StatCardProps) {
-  const titleColor = variant === 'dark' ? 'text-slate-300' : 'text-slate-500'
+  const titleColor = variant === 'dark' ? 'text-slate-300' : 'text-slate-500 dark:text-slate-400'
 
   const amountSize = size === 'large' ? 'text-4xl' : 'text-2xl'
 

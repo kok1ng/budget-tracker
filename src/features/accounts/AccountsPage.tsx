@@ -157,12 +157,16 @@ function AccountsPage({
           {actionError}
         </p>
       )}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-900">Active accounts</h2>
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          Active accounts
+        </h2>
         {activeAccounts.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-500">No active accounts.</p>
+          <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            No active accounts.
+          </p>
         ) : (
-          <ul className="mt-6 divide-y divide-slate-100">
+          <ul className="mt-6 divide-y divide-slate-100 dark:divide-slate-800">
             {activeAccounts.map((account) => {
               const currentBalance = calculateAccountBalance(account, transactions)
               const canArchive = currentBalance === 0
@@ -173,13 +177,17 @@ function AccountsPage({
                   className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
-                    <p className="break-words font-medium text-slate-900">{account.name}</p>
-                    <p className="text-sm text-slate-500">{account.type.replace('_', ' ')}</p>
-                    <p className="mt-1 font-semibold text-slate-900">
+                    <p className="break-words font-medium text-slate-900 dark:text-slate-100">
+                      {account.name}
+                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                      {account.type.replace('_', ' ')}
+                    </p>
+                    <p className="mt-1 font-semibold text-slate-900 dark:text-slate-100">
                       {formatMoney(currentBalance, account.currency)}
                     </p>
                     {!canArchive && (
-                      <p className="mt-1 text-xs text-slate-500">
+                      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
                         Transfer the remaining balance before archiving this account.
                       </p>
                     )}
@@ -193,7 +201,7 @@ function AccountsPage({
                         setEditTrigger(event.currentTarget)
                         setSelectedAccount(account)
                       }}
-                      className="rounded-lg border border-slate-300 px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 sm:px-3"
+                      className="rounded-lg border border-slate-300 px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 sm:px-3 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       Edit
                     </button>
@@ -208,7 +216,7 @@ function AccountsPage({
                           ? 'Archive account'
                           : 'Transfer the remaining balance before archiving.'
                       }
-                      className="rounded-lg border border-slate-300 px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3"
+                      className="rounded-lg border border-slate-300 px-2 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:px-3 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       Archive
                     </button>
@@ -221,7 +229,7 @@ function AccountsPage({
                         setDeleteTrigger(event.currentTarget)
                         setAccountToDelete(account)
                       }}
-                      className="rounded-lg border border-red-200 px-2 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 sm:px-3"
+                      className="rounded-lg border border-red-200 px-2 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 sm:px-3 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
                     >
                       Delete
                     </button>
@@ -233,12 +241,16 @@ function AccountsPage({
         )}
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="text-lg font-semibold text-slate-900">Archived accounts</h2>
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">
+          Archived accounts
+        </h2>
         {archivedAccounts.length === 0 ? (
-          <p className="py-8 text-center text-sm text-slate-500">No archived accounts.</p>
+          <p className="py-8 text-center text-sm text-slate-500 dark:text-slate-400">
+            No archived accounts.
+          </p>
         ) : (
-          <ul className="mt-6 divide-y divide-slate-100">
+          <ul className="mt-6 divide-y divide-slate-100 dark:divide-slate-800">
             {archivedAccounts.map((account) => {
               const currentBalance = calculateAccountBalance(account, transactions)
 
@@ -248,11 +260,13 @@ function AccountsPage({
                   className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between"
                 >
                   <div className="min-w-0">
-                    <p className="break-words font-medium text-slate-900">{account.name}</p>
-                    <p className="text-sm text-slate-500">
+                    <p className="break-words font-medium text-slate-900 dark:text-slate-100">
+                      {account.name}
+                    </p>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
                       {account.type.replace('_', ' ')} · Archived
                     </p>
-                    <p className="mt-1 font-semibold text-slate-900">
+                    <p className="mt-1 font-semibold text-slate-900 dark:text-slate-100">
                       {formatMoney(currentBalance, account.currency)}
                     </p>
                   </div>
@@ -261,7 +275,7 @@ function AccountsPage({
                     <button
                       type="button"
                       onClick={() => void handleRestoreAccount(account.id)}
-                      className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+                      className="rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
                     >
                       Restore
                     </button>
@@ -274,7 +288,7 @@ function AccountsPage({
                         setDeleteTrigger(event.currentTarget)
                         setAccountToDelete(account)
                       }}
-                      className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50"
+                      className="rounded-lg border border-red-200 px-3 py-2 text-sm font-medium text-red-700 transition hover:bg-red-50 dark:border-red-900 dark:text-red-400 dark:hover:bg-red-950"
                     >
                       Delete
                     </button>
@@ -296,13 +310,16 @@ function AccountsPage({
           isBusy={isDeleting}
           closeOnBackdropClick
           returnFocusTo={deleteTrigger}
-          className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl"
+          className="w-full max-w-md rounded-xl bg-white p-6 shadow-xl dark:bg-slate-900"
         >
-          <h2 id={deleteAccountHeadingId} className="text-lg font-semibold text-slate-900">
+          <h2
+            id={deleteAccountHeadingId}
+            className="text-lg font-semibold text-slate-900 dark:text-slate-100"
+          >
             Delete {accountToDelete.name}?
           </h2>
 
-          <p className="mt-2 text-sm text-slate-600">
+          <p className="mt-2 text-sm text-slate-600 dark:text-slate-400">
             This action cannot be undone. Accounts with existing transactions cannot be deleted.
           </p>
 
@@ -324,7 +341,7 @@ function AccountsPage({
               }}
               disabled={isDeleting}
               autoFocus
-              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"
+              className="rounded-lg border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
             >
               Cancel
             </button>

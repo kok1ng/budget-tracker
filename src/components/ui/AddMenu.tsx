@@ -31,7 +31,7 @@ export function AddMenuButton({ isOpen, onToggle, panelId, buttonRef }: AddMenuB
       aria-expanded={isOpen}
       aria-controls={panelId}
       onClick={onToggle}
-      className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700"
+      className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-slate-700 dark:bg-slate-700 dark:hover:bg-slate-600"
     >
       <span>{isOpen ? 'Close' : 'Add'}</span>
       <span aria-hidden="true">{isOpen ? '−' : '+'}</span>
@@ -84,7 +84,7 @@ export function AddMenuPanel({ isOpen, onClose, actions, panelId, triggerRef }: 
       ref={panelRef}
       id={panelId}
       aria-label="Add actions"
-      className="w-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm"
+      className="w-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900"
     >
       <div className="grid gap-3">
         {actions.map((action) => (
@@ -96,12 +96,16 @@ export function AddMenuPanel({ isOpen, onClose, actions, panelId, triggerRef }: 
               onClose()
             }}
             disabled={action.disabled}
-            className="w-full rounded-lg border border-slate-200 px-6 py-5 text-center transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-slate-200 disabled:hover:bg-white"
+            className="w-full rounded-lg border border-slate-200 px-6 py-5 text-center transition hover:border-slate-400 hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:border-slate-200 disabled:hover:bg-white dark:border-slate-700 dark:hover:border-slate-500 dark:hover:bg-slate-800 dark:disabled:hover:border-slate-700 dark:disabled:hover:bg-slate-900"
           >
-            <span className="block font-medium text-slate-900">{action.label}</span>
+            <span className="block font-medium text-slate-900 dark:text-slate-100">
+              {action.label}
+            </span>
 
             {action.description && (
-              <span className="mt-1 block text-sm text-slate-500">{action.description}</span>
+              <span className="mt-1 block text-sm text-slate-500 dark:text-slate-400">
+                {action.description}
+              </span>
             )}
           </button>
         ))}

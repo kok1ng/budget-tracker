@@ -33,7 +33,7 @@ function TransactionEditDialog({
       onClose={onClose}
       isBusy={isSaving}
       returnFocusTo={returnFocusTo}
-      className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl"
+      className="w-full max-w-lg rounded-2xl bg-white p-6 shadow-xl dark:bg-slate-900"
     >
       <TransactionForm
         mode="edit"

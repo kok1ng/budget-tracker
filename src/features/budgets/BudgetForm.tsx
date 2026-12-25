@@ -74,9 +74,9 @@ function BudgetForm({ categories, currency, budgets, onCreateBudget, onSuccess }
   }
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-      <h2 className="text-lg font-semibold text-slate-900">Create a budget</h2>
-      <p className="mt-1 text-sm text-slate-500">
+    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+      <h2 className="text-lg font-semibold text-slate-900 dark:text-slate-100">Create a budget</h2>
+      <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
         Set a monthly spending limit for an expense category.
       </p>
 
@@ -84,7 +84,7 @@ function BudgetForm({ categories, currency, budgets, onCreateBudget, onSuccess }
         <div>
           <label
             htmlFor="budget-category"
-            className="mb-1 block text-sm font-medium text-slate-700"
+            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
           >
             Expense category
           </label>
@@ -93,7 +93,7 @@ function BudgetForm({ categories, currency, budgets, onCreateBudget, onSuccess }
             value={categoryId}
             onChange={(event) => setCategoryId(event.target.value)}
             disabled={isSaving || expenseCategories.length === 0}
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:border-slate-500 focus-visible:ring-2 focus-visible:ring-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-700"
           >
             <option value="">Select a category</option>
             {expenseCategories.map((category) => (
@@ -103,14 +103,17 @@ function BudgetForm({ categories, currency, budgets, onCreateBudget, onSuccess }
             ))}
           </select>
           {expenseCategories.length === 0 && (
-            <p className="mt-1 text-sm text-slate-500">
+            <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
               Create an expense category before setting a budget.
             </p>
           )}
         </div>
 
         <div>
-          <label htmlFor="budget-period" className="mb-1 block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="budget-period"
+            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+          >
             Budget month
           </label>
           <input
@@ -120,12 +123,15 @@ function BudgetForm({ categories, currency, budgets, onCreateBudget, onSuccess }
             onChange={(event) => setPeriod(event.target.value)}
             disabled={isSaving}
             required
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:border-slate-500 focus-visible:ring-2 focus-visible:ring-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-700"
           />
         </div>
 
         <div>
-          <label htmlFor="budget-amount" className="mb-1 block text-sm font-medium text-slate-700">
+          <label
+            htmlFor="budget-amount"
+            className="mb-1 block text-sm font-medium text-slate-700 dark:text-slate-300"
+          >
             Monthly limit {currency !== null ? `(${currency})` : ''}
           </label>
           <input
@@ -137,9 +143,9 @@ function BudgetForm({ categories, currency, budgets, onCreateBudget, onSuccess }
             placeholder="e.g. 250.00"
             disabled={isSaving}
             required
-            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 outline-none focus-visible:border-slate-500 focus-visible:ring-2 focus-visible:ring-slate-200 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:focus-visible:ring-slate-700"
           />
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
             Use a period as the decimal separator.
             {currency === null && ' The currency will be established by your first account.'}
           </p>
@@ -160,7 +166,7 @@ function BudgetForm({ categories, currency, budgets, onCreateBudget, onSuccess }
         <button
           type="submit"
           disabled={isSaving || expenseCategories.length === 0 || duplicateBudget}
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50"
+          className="rounded-lg border border-slate-900 bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-700 dark:hover:border-slate-600 dark:hover:bg-slate-600"
         >
           {isSaving ? 'Creating...' : 'Create budget'}
         </button>

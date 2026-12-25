@@ -93,7 +93,11 @@ describe('App', () => {
     await user.click(screen.getByRole('button', { name: 'Settings' }))
 
     expect(await screen.findByRole('heading', { name: 'Settings' })).toBeInTheDocument()
-    expect(screen.getByText('Settings are not available yet.')).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Appearance' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Currency' })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Light/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /Dark/ })).toBeInTheDocument()
+    expect(screen.getByRole('radio', { name: /System/ })).toBeInTheDocument()
   })
 
   it('navigates to the Budgets page', async () => {

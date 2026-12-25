@@ -14,7 +14,9 @@ function PageHeader({ title, description, actions, below }: PageHeaderProps) {
         <div>
           <h2 className="text-2xl font-semibold">{title}</h2>
 
-          {description && <p className="mt-2 text-sm text-slate-500">{description}</p>}
+          {description && (
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">{description}</p>
+          )}
         </div>
 
         {actions && <div className="shrink-0">{actions}</div>}
